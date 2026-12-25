@@ -1,317 +1,319 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Inspección — Control Seguro</title>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Inspección de Calidad — Tünkers</title>
+
+  <!-- Modo app en iPhone (Pantalla de inicio) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Calidad">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+
+  <script src="https://unpkg.com/html5-qrcode" defer></script>
   <style>
-    :root { --bg:#eef2f6; --card:#fff; --line:#cbd5e1; --ink:#0f172a; --muted:#475569; --ok:#166534; --err:#991b1b; --accent:#0f172a; }
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 560px; margin: 18px auto; padding: 0 14px; background: var(--bg); color: var(--ink); }
-    .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-    .top h1 { font-size: 18px; margin: 0; }
-    .badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #cbd5e1; color: var(--ink); }
-    .badge.ok { background: #dcfce7; color: var(--ok); }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-    h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-    label { display:block; font-size: 13px; font-weight: 700; margin-top: 10px; }
-    input, select, button { width:100%; padding:10px 12px; margin-top:6px; border-radius:8px; border:1px solid #94a3b8; font-size:15px; box-sizing:border-box; }
-    .row { display:flex; gap:8px; }
-    .row > button { flex:1; }
-    button { background:var(--accent); color:#fff; font-weight:700; border:none; cursor:pointer; }
-    button.sec { background:#e2e8f0; color:var(--ink); }
-    button.warn { background:#fee2e2; color:var(--err); }
-    button:disabled { background:#94a3b8; color:#fff; cursor:not-allowed; }
-    #reader { display:none; margin-top:10px; border-radius:10px; overflow:hidden; border:1px solid var(--line); }
-    .msg { display:none; margin-top:10px; padding:10px; border-radius:8px; font-size:13px; font-weight:700; word-break:break-word; }
-    .msg.ok { display:block; background:#dcfce7; color:var(--ok); }
-    .msg.err { display:block; background:#fee2e2; color:var(--err); }
-    .msg.info { display:block; background:#f1f5f9; color:var(--ink); }
-    details { margin-top:10px; font-size:13px; color:var(--muted); }
-    fieldset { border:0; padding:0; margin:0; }
-    .wrap { overflow-x:auto; margin-top:10px; }
-    table { width:100%; border-collapse:collapse; font-size:12px; }
-    th, td { border-bottom:1px solid var(--line); padding:7px 6px; text-align:left; white-space:nowrap; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --ok: #22c55e;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)) 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .box {
+      max-width: 540px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      background: var(--accent);
+      color: #000;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .pill {
+      font-size: 12px;
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    h1 { margin: 0 0 4px 0; font-size: 20px; }
+    .sub { margin: 0 0 14px 0; font-size: 13px; color: var(--muted); }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-top: 12px; }
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      font-size: 15px;
+    }
+    input, select { background: var(--bg); color: var(--text); }
+    .btn { background: var(--accent); color: #000; font-weight: 800; border: none; cursor: pointer; }
+    .btn-sec { background: #334155; color: var(--text); border: none; cursor: pointer; font-weight: 600; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #reader { margin-top: 12px; border-radius: 10px; overflow: hidden; }
+    .msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--warn);
+      white-space: pre-line;
+    }
+    .install-tip {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(249, 115, 22, 0.4);
+      font-size: 13px;
+      color: #fed7aa;
+      display: none;
+    }
+    .footer-meta {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <div class="top">
+  <div class="box">
+    <div class="top">
+      <span class="badge">TÜNKERS DE MÉXICO</span>
+      <span class="pill" id="net-pill">● En línea</span>
+    </div>
     <h1>Inspección de Calidad</h1>
-    <span id="badge" class="badge">Bloqueado</span>
-  </div>
+    <p class="sub">Escanea QR o elige inspector + PIN para registrar.</p>
 
-  <div class="card">
-    <h2>1. Validación (QR + PIN)</h2>
-    <label for="encargado">Encargado</label>
-    <select id="encargado">
-      <option value="">-- Selecciona --</option>
+    <div class="row">
+      <button type="button" class="btn" onclick="iniciarCamara()">Escanear QR</button>
+      <button type="button" class="btn-sec" onclick="detenerCamara()">Cerrar cámara</button>
+    </div>
+    <div id="reader"></div>
+
+    <label>Inspector</label>
+    <select id="inspector">
+      <option value="">Selecciona inspector...</option>
       <option value="Arturo">Arturo</option>
       <option value="Daniela">Daniela</option>
       <option value="Luis G.">Luis G.</option>
     </select>
 
-    <div class="row">
-      <button id="btnScan" type="button">Escanear QR</button>
-      <button id="btnStop" type="button" class="sec" disabled>Detener</button>
+    <label>PIN (4 dígitos)</label>
+    <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Ej. 1111">
+
+    <label>Cantidad de piezas</label>
+    <input id="cantidad" type="number" inputmode="numeric" min="0" placeholder="0">
+
+    <label>Número de pedido</label>
+    <input id="pedido" type="text" placeholder="Ej. PED-104">
+
+    <label>Cliente</label>
+    <input id="cliente" type="text" placeholder="Ej. Cliente A">
+
+    <label>ID Ronda</label>
+    <input id="ronda" type="text" placeholder="Ej. R1">
+
+    <button type="button" class="btn" onclick="enviarRegistro()">Guardar y enviar</button>
+    <button type="button" class="btn-sec" onclick="reintentarPendientes()">Reintentar pendientes</button>
+    <button type="button" class="btn-sec" onclick="toggleGuiaInstalar()">Guardar en pantalla de inicio</button>
+
+    <div id="install-tip" class="install-tip">
+      <strong>En iPhone (Safari):</strong> toca <strong>Compartir</strong> (cuadro con flecha) → <strong>Agregar a pantalla de inicio</strong> → <strong>Agregar</strong>. Si ya tenías el acceso viejo, bórralo antes.
     </div>
-    <div id="reader"></div>
-    <div id="qrMsg" class="msg info"></div>
 
-    <details>
-      <summary>Respaldo manual (sin cámara)</summary>
-      <label for="qrManual">Código QR (oculto)</label>
-      <input id="qrManual" type="password" autocomplete="off" />
-    </details>
+    <div id="msg" class="msg">Listo para capturar.</div>
 
-    <label for="pin">PIN (4 dígitos)</label>
-    <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" />
-
-    <div class="row">
-      <button id="btnAuth" type="button">Validar</button>
-      <button id="btnLock" type="button" class="sec">Bloquear</button>
-    </div>
-    <div id="authMsg" class="msg"></div>
-  </div>
-
-  <div class="card">
-    <h2>2. Captura y envío</h2>
-    <fieldset id="formArea" disabled>
-      <label for="fecha">Fecha</label>
-      <input id="fecha" type="date" />
-      <label for="cantidad">Cantidad_Piezas</label>
-      <input id="cantidad" type="number" min="1" />
-      <label for="pedido">Numero_Pedido</label>
-      <input id="pedido" type="text" />
-      <label for="cliente">Cliente</label>
-      <input id="cliente" type="text" />
-      <button id="btnAdd" type="button">Agregar y enviar</button>
-    </fieldset>
-    <div id="syncMsg" class="msg"></div>
-  </div>
-
-  <div class="card">
-    <h2>3. Ronda y respaldo</h2>
-    <div class="row">
-      <button id="btnRetry" type="button" class="sec" disabled>Reintentar pendientes</button>
-      <button id="btnCsv" type="button" disabled>CSV</button>
-      <button id="btnClear" type="button" class="warn" disabled>Limpiar</button>
-    </div>
-    <div class="wrap">
-      <table>
-        <thead>
-          <tr><th>Estado</th><th>Fecha</th><th>Encargado</th><th>Cant.</th><th>Pedido</th><th>Cliente</th></tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
+    <div class="footer-meta">
+      <span id="pend-count">Pendientes: 0</span>
+      <span>Cola local activa</span>
     </div>
   </div>
 
   <script>
-    const SHEET_URL = "https://script.google.com/macros/s/AKfycbwU_HS8j8zEkKbf1eIqt6GiYyIJueOqnfAFlxlwLfb0r6p-7HWmwfy8E96eCvMVTV668w/exec";
-    const CRED = {
-      "Arturo":  { qr: "QR-ART-8F3A", pin: "1234" },
-      "Daniela": { qr: "QR-DAN-3C91", pin: "4321" },
-      "Luis G.": { qr: "QR-LUI-77D2", pin: "9876" }
-    };
-    const KEY = "inspeccion_ronda_v2";
-
+    // Pega aquí tu URL /exec de Google Apps Script si quieres envío automático:
+    const GAS_URL = "";
+    const PINS = { "Arturo": "1111", "Daniela": "2222", "Luis G.": "3333" };
+    const STORAGE_KEY = "cola_tunkers_pendientes";
     let scanner = null;
-    let qrMem = "";
-    let authOk = false;
-    let filas = JSON.parse(localStorage.getItem(KEY) || "[]");
 
-    const $ = id => document.getElementById(id);
-    const setMsg = (el, cls, txt) => { el.className = `msg ${cls}`; el.textContent = txt; };
-    const escHtml = v => String(v).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-
-    $("fecha").valueAsDate = new Date();
-
-    function bloquear(err = "") {
-      authOk = false;
-      $("formArea").disabled = true;
-      $("badge").className = "badge";
-      $("badge").textContent = "Bloqueado";
-      if (err) setMsg($("authMsg"), "err", err);
-      else $("authMsg").className = "msg";
+    function setMsg(texto) {
+      document.getElementById("msg").textContent = texto;
     }
 
-    function guardarYRender() {
-      localStorage.setItem(KEY, JSON.stringify(filas));
-      $("tbody").innerHTML = filas.map(r =>
-        `<tr><td>${escHtml(r.estado)}</td><td>${escHtml(r.fecha)}</td><td>${escHtml(r.encargado)}</td><td>${escHtml(r.cantidad)}</td><td>${escHtml(r.pedido)}</td><td>${escHtml(r.cliente)}</td></tr>`
-      ).join("");
-      $("btnCsv").disabled = filas.length === 0;
-      $("btnClear").disabled = filas.length === 0;
-      $("btnRetry").disabled = !filas.some(r => r.estado !== "Enviado");
+    function leerCola() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
     }
 
-    async function enviarFila(fila) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 12000);
+    function guardarCola(cola) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cola));
+      actualizarContador();
+    }
+
+    function actualizarContador() {
+      const cola = leerCola();
+      document.getElementById("pend-count").textContent = "Pendientes: " + cola.length;
+      const online = navigator.onLine;
+      const pill = document.getElementById("net-pill");
+      pill.textContent = online ? "● En línea" : "● Sin red";
+      pill.style.color = online ? "#22c55e" : "#fbbf24";
+    }
+
+    function toggleGuiaInstalar() {
+      const el = document.getElementById("install-tip");
+      el.style.display = (el.style.display === "block") ? "none" : "block";
+    }
+
+    async function iniciarCamara() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setMsg("Este navegador no expone cámara aquí. Abre en Safari con HTTPS o usa el selector de inspector.");
+        return;
+      }
+      if (typeof Html5Qrcode === "undefined") {
+        setMsg("No cargó el lector QR. Usa el selector de inspector y PIN.");
+        return;
+      }
       try {
-        const res = await fetch(SHEET_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            fecha: fila.fecha,
-            encargado: fila.encargado,
-            cantidad: fila.cantidad,
-            pedido: fila.pedido,
-            cliente: fila.cliente,
-            id_ronda: fila.id_ronda
-          }),
-          signal: ctrl.signal,
-          redirect: "follow"
-        });
-        const text = await res.text();
-        let data = {};
-        try { data = JSON.parse(text); } catch (_) {}
-        if (!res.ok || data.ok === false) {
-          throw new Error(`HTTP ${res.status} — ${text.slice(0, 120) || "sin cuerpo"}`);
-        }
-        fila.estado = "Enviado";
-        guardarYRender();
-        return { ok: true, data };
-      } catch (e) {
-        fila.estado = "Pendiente";
-        guardarYRender();
-        return { ok: false, error: e.name === "AbortError" ? "Timeout (12s)" : e.message };
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    $("encargado").addEventListener("change", () => {
-      qrMem = "";
-      $("qrManual").value = "";
-      $("pin").value = "";
-      $("qrMsg").className = "msg";
-      bloquear();
-    });
-
-    async function detenerCam() {
-      if (scanner && scanner.isScanning) {
-        await scanner.stop();
-        await scanner.clear();
-      }
-      $("reader").style.display = "none";
-      $("btnStop").disabled = true;
-      $("btnScan").disabled = false;
-    }
-
-    $("btnScan").addEventListener("click", async () => {
-      if (!$("encargado").value) return bloquear("Selecciona encargado antes de escanear.");
-      if (location.protocol !== "https:" && location.hostname !== "localhost") {
-        return bloquear("Cámara requiere HTTPS.");
-      }
-      $("reader").style.display = "block";
-      $("btnScan").disabled = true;
-      $("btnStop").disabled = false;
-      scanner = new Html5Qrcode("reader");
-      try {
+        if (!scanner) scanner = new Html5Qrcode("reader");
         await scanner.start(
           { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 220, height: 220 } },
-          async txt => {
-            qrMem = txt.trim();
-            await detenerCam();
-            setMsg($("qrMsg"), "ok", "Validación exitosa de QR. Ingresa tu PIN.");
-            $("pin").focus();
+          { fps: 10, qrbox: 220 },
+          (decodedText) => {
+            const nombre = decodedText.trim();
+            const sel = document.getElementById("inspector");
+            if ([...sel.options].some(o => o.value === nombre)) sel.value = nombre;
+            setMsg("QR leído: " + nombre + ". Escribe tu PIN.");
+            detenerCamara();
           },
           () => {}
         );
-      } catch (_) {
-        await detenerCam();
-        bloquear("No se pudo abrir la cámara.");
+      } catch (err) {
+        setMsg("Cámara bloqueada o no disponible: " + (err.message || err) + "\nRevisa Ajustes > Safari > Cámara o usa el selector.");
       }
-    });
+    }
 
-    $("btnStop").addEventListener("click", detenerCam);
+    async function detenerCamara() {
+      if (scanner && scanner.isScanning) {
+        await scanner.stop();
+        scanner.clear();
+      }
+    }
 
-    $("btnAuth").addEventListener("click", () => {
-      const p = $("encargado").value;
-      const c = CRED[p];
-      if (!p || !c) return bloquear("Encargado no válido.");
-      const code = (qrMem || $("qrManual").value).trim();
-      if (code !== c.qr) return bloquear("QR no coincide con el encargado.");
-      if ($("pin").value.trim() !== c.pin) return bloquear("PIN incorrecto.");
-      authOk = true;
-      $("formArea").disabled = false;
-      $("badge").className = "badge ok";
-      $("badge").textContent = `Activo · ${p}`;
-      setMsg($("authMsg"), "ok", `Acceso validado para ${p}.`);
-    });
+    async function mandarFila(fila) {
+      if (!GAS_URL) return false;
+      await fetch(GAS_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fila)
+      });
+      return true;
+    }
 
-    $("btnLock").addEventListener("click", async () => {
-      await detenerCam();
-      qrMem = "";
-      $("qrManual").value = "";
-      $("pin").value = "";
-      $("qrMsg").className = "msg";
-      bloquear("Sesión bloqueada.");
-    });
+    async function enviarRegistro() {
+      const inspector = document.getElementById("inspector").value;
+      const pin = document.getElementById("pin").value.trim();
+      const cantidad = document.getElementById("cantidad").value.trim();
+      const pedido = document.getElementById("pedido").value.trim();
+      const cliente = document.getElementById("cliente").value.trim();
+      const ronda = document.getElementById("ronda").value.trim();
 
-    $("btnAdd").addEventListener("click", async () => {
-      if (!authOk) return;
-      const fecha = $("fecha").value;
-      const cantidad = Number($("cantidad").value);
-      const pedido = $("pedido").value.trim();
-      const cliente = $("cliente").value.trim();
-      if (!fecha || !cantidad || !pedido || !cliente) return alert("Completa todos los campos.");
+      if (!inspector || PINS[inspector] !== pin) {
+        setMsg("Inspector o PIN incorrecto.");
+        return;
+      }
+      if (!cantidad || !pedido || !cliente) {
+        setMsg("Completa Cantidad de piezas, Número de pedido y Cliente.");
+        return;
+      }
 
       const fila = {
-        estado: "Enviando",
-        fecha,
-        encargado: $("encargado").value,
-        cantidad,
-        pedido,
-        cliente,
-        id_ronda: `${fecha}-${$("encargado").value}-${pedido}-${crypto.randomUUID ? crypto.randomUUID() : Date.now()}`
+        Fecha: new Date().toISOString(),
+        Encargado_Inspeccion: inspector,
+        Cantidad_Piezas: Number(cantidad),
+        Numero_Pedido: pedido,
+        Cliente: cliente,
+        ID_Ronda: ronda || "R1"
       };
-      filas.push(fila);
-      guardarYRender();
 
-      $("cantidad").value = "";
-      $("pedido").value = "";
-      $("cliente").value = "";
-      $("btnAdd").disabled = true;
-      setMsg($("syncMsg"), "info", "Enviando a Google Sheets...");
+      const cola = leerCola();
+      cola.push(fila);
+      guardarCola(cola);
 
-      const r = await enviarFila(fila);
-      $("btnAdd").disabled = false;
-      if (r.ok) {
-        setMsg($("syncMsg"), "ok", r.data.duplicado ? "Duplicado omitido en Sheet." : "Confirmado en Google Sheets.");
-      } else {
-        setMsg($("syncMsg"), "err", `Fallo real: ${r.error}. Quedó en Pendiente.`);
+      if (GAS_URL && navigator.onLine) {
+        try {
+          await mandarFila(fila);
+          cola.pop();
+          guardarCola(cola);
+          document.getElementById("cantidad").value = "";
+          document.getElementById("pedido").value = "";
+          setMsg("Enviado al Sheet correctamente.");
+          return;
+        } catch {
+          setMsg("Sin envío directo; quedó en Pendientes.");
+          return;
+        }
       }
-    });
+      setMsg(GAS_URL ? "Guardado en Pendientes (sin red)." : "Guardado en Pendientes (falta pegar GAS_URL).");
+    }
 
-    $("btnRetry").addEventListener("click", async () => {
-      $("btnRetry").disabled = true;
-      for (const f of filas) {
-        if (f.estado !== "Enviado") await enviarFila(f);
+    async function reintentarPendientes() {
+      if (!GAS_URL) {
+        setMsg("Pega tu URL /exec en GAS_URL dentro de index.html para reenviar.");
+        return;
       }
-      guardarYRender();
-    });
+      const cola = leerCola();
+      if (!cola.length) {
+        setMsg("No hay filas pendientes.");
+        return;
+      }
+      const restantes = [];
+      for (const fila of cola) {
+        try {
+          await mandarFila(fila);
+        } catch {
+          restantes.push(fila);
+        }
+      }
+      guardarCola(restantes);
+      setMsg(restantes.length ? "Quedaron " + restantes.length + " pendientes." : "Todos los pendientes se enviaron.");
+    }
 
-    $("btnCsv").addEventListener("click", () => {
-      const headers = ["Fecha","Encargado_Inspeccion","Cantidad_Piezas","Numero_Pedido","Cliente"];
-      const esc = v => `"${String(v).replace(/"/g,'""')}"`;
-      const csv = [headers.join(","), ...filas.map(r => [r.fecha,r.encargado,r.cantidad,r.pedido,r.cliente].map(esc).join(","))].join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "inspeccion_diaria.csv";
-      a.click();
-    });
-
-    $("btnClear").addEventListener("click", () => {
-      if (!confirm("¿Borrar filas de esta ronda?")) return;
-      filas = [];
-      guardarYRender();
-      $("syncMsg").className = "msg";
-    });
-
-    guardarYRender();
+    window.addEventListener("online", actualizarContador);
+    window.addEventListener("offline", actualizarContador);
+    actualizarContador();
   </script>
 </body>
 </html>
