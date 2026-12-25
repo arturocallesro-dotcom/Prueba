@@ -33,11 +33,40 @@
       border-radius: 14px;
       padding: 18px;
     }
-    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand img { height: 38px; width: auto; border-radius: 8px; object-fit: contain; }
     .badge { background: #f97316; color: #000; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
-    .pill { font-size: 12px; color: #22c55e; }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lang-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .lang-select {
+      width: auto;
+      margin: 0;
+      padding: 3px 6px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .pill { font-size: 12px; color: #22c55e; white-space: nowrap; }
     h1 {
       margin: 0 0 12px 0;
       font-size: 20px;
@@ -107,53 +136,63 @@
         <img src="LOGOTUNER.webp" alt="Tünkers">
         <span class="badge">TÜNKERS</span>
       </div>
-      <span class="pill" id="net">● En línea</span>
+      <div class="top-right">
+        <label class="lang-wrap" for="lang">
+          <span id="lblLang">Idioma</span>
+          <select id="lang" class="lang-select" onchange="setLang(this.value)">
+            <option value="es">ES</option>
+            <option value="en">EN</option>
+            <option value="de">DE</option>
+          </select>
+        </label>
+        <span class="pill" id="net">● En línea</span>
+      </div>
     </div>
-    <h1>CONTROL DIARIO</h1>
+    <h1 id="title">CONTROL DIARIO</h1>
 
-    <label>Inspector</label>
+    <label id="lblInspector" for="inspector">Inspector</label>
     <select id="inspector" onchange="resetConfirmacion()">
-      <option value="">Selecciona...</option>
+      <option value="" id="optSelectInspector">Selecciona...</option>
       <option value="Arturo">Arturo</option>
       <option value="Daniela">Daniela</option>
       <option value="Luis G.">Luis G.</option>
     </select>
 
-    <label>PIN</label>
+    <label id="lblPin" for="pin">PIN</label>
     <input id="pin" type="password" inputmode="numeric" maxlength="4" oninput="resetConfirmacion()">
 
     <button type="button" id="btnConfirmar" class="btn-confirm" onclick="confirmarInspector()">CONFIRMAR INSPECTOR</button>
 
-    <label>Cliente</label>
+    <label id="lblCliente" for="cliente">Cliente</label>
     <select id="cliente" onchange="toggleCamposCliente()">
-      <option value="">Selecciona...</option>
+      <option value="" id="optSelectCliente">Selecciona...</option>
       <option value="COMAU">COMAU</option>
       <option value="Prodismo">Prodismo</option>
-      <option value="Tünkers Alemania">Tünkers Alemania</option>
+      <option value="Tünkers Alemania" id="optTunkersDe">Tünkers Alemania</option>
     </select>
 
     <div id="camposCliente" class="detalle-cliente">
-      <label>Cantidad de piezas</label>
+      <label id="lblCantidad" for="cantidad">Cantidad de piezas</label>
       <input id="cantidad" type="number" inputmode="numeric">
 
-      <label>Número de pedido</label>
+      <label id="lblPedido" for="pedido">Número de pedido</label>
       <input id="pedido" type="text">
 
-      <label>Prioridad</label>
+      <label id="lblPrioridad" for="prioridad">Prioridad</label>
       <select id="prioridad">
-        <option value="">Selecciona...</option>
-        <option value="Urgente">Urgente</option>
-        <option value="Moderado">Moderado</option>
+        <option value="" id="optSelectPrioridad">Selecciona...</option>
+        <option value="Urgente" id="optUrgente">Urgente</option>
+        <option value="Moderado" id="optModerado">Moderado</option>
       </select>
 
-      <label>Estatus</label>
+      <label id="lblEstatus" for="estatus">Estatus</label>
       <select id="estatus">
-        <option value="">Selecciona...</option>
-        <option value="En producción">En producción</option>
-        <option value="Liberada">Liberada</option>
-        <option value="En calidad">En calidad</option>
-        <option value="Rechazada">Rechazada</option>
-        <option value="En retrabajo">En retrabajo</option>
+        <option value="" id="optSelectEstatus">Selecciona...</option>
+        <option value="En producción" id="optProd">En producción</option>
+        <option value="Liberada" id="optLib">Liberada</option>
+        <option value="En calidad" id="optCal">En calidad</option>
+        <option value="Rechazada" id="optRech">Rechazada</option>
+        <option value="En retrabajo" id="optRet">En retrabajo</option>
       </select>
     </div>
 
@@ -166,43 +205,232 @@
     const GAS_URL = "https://script.google.com/macros/s/AKfycbwU_HS8j8zEkKbf1eIqt6GiYyIJueOqnfAFlxlwLfb0r6p-7HWmwfy8E96eCvMVTV668w/exec";
     const PINS = { "Arturo": "1234", "Daniela": "2222", "Luis G.": "3333" };
     const KEY = "tunkers_cola_v1";
-    let inspectorConfirmado = false;
+    const LANG_KEY = "tunkers_lang_v1";
+
+    const I18N = {
+      es: {
+        pageTitle: "Control Diario — Tünkers",
+        appTitle: "Control Diario",
+        lang: "Idioma",
+        online: "● En línea",
+        offline: "● Sin red",
+        title: "CONTROL DIARIO",
+        inspector: "Inspector",
+        select: "Selecciona...",
+        pin: "PIN",
+        confirmBtn: "CONFIRMAR INSPECTOR",
+        confirmedBtn: "INSPECTOR CONFIRMADO",
+        deniedBtn: "ACCESO DENEGADO",
+        cliente: "Cliente",
+        tunkersDe: "Tünkers Alemania",
+        cantidad: "Cantidad de piezas",
+        pedido: "Número de pedido",
+        prioridad: "Prioridad",
+        urgente: "Urgente",
+        moderado: "Moderado",
+        estatus: "Estatus",
+        prod: "En producción",
+        lib: "Liberada",
+        cal: "En calidad",
+        rech: "Rechazada",
+        ret: "En retrabajo",
+        enviar: "GUARDAR Y ENVIAR",
+        ready: "Listo.",
+        confirmedMsg: (insp) => "Inspector confirmado: " + insp + ".",
+        missingFields: "Completa cliente, piezas, pedido, prioridad y estatus.",
+        cancelMsg: "Envío cancelado.",
+        sentMsg: (insp, ped, est) => "Enviado al Sheet: " + insp + " (" + ped + " - " + est + ").",
+        noUrlMsg: "Guardado en pendientes: falta poner tu URL /exec en GAS_URL.",
+        queuedMsg: (n) => "Sin conexión o bloqueado: quedó en pendientes (" + n + ").",
+        confirmDialog: (d) =>
+          "¿Deseas enviar este registro?\n\n" +
+          "Inspector: " + d.inspector + "\n" +
+          "Cliente: " + d.cliente + "\n" +
+          "Piezas: " + d.cantidad + "\n" +
+          "Pedido: " + d.pedido + "\n" +
+          "Prioridad: " + d.prioridad + "\n" +
+          "Estatus: " + d.estatus
+      },
+      en: {
+        pageTitle: "Daily Control — Tünkers",
+        appTitle: "Daily Control",
+        lang: "Language",
+        online: "● Online",
+        offline: "● Offline",
+        title: "DAILY CONTROL",
+        inspector: "Inspector",
+        select: "Select...",
+        pin: "PIN",
+        confirmBtn: "CONFIRM INSPECTOR",
+        confirmedBtn: "INSPECTOR CONFIRMED",
+        deniedBtn: "ACCESS DENIED",
+        cliente: "Customer",
+        tunkersDe: "Tünkers Germany",
+        cantidad: "Part quantity",
+        pedido: "Order number",
+        prioridad: "Priority",
+        urgente: "Urgent",
+        moderado: "Moderate",
+        estatus: "Status",
+        prod: "In production",
+        lib: "Released",
+        cal: "In quality",
+        rech: "Rejected",
+        ret: "Rework",
+        enviar: "SAVE AND SEND",
+        ready: "Ready.",
+        confirmedMsg: (insp) => "Inspector confirmed: " + insp + ".",
+        missingFields: "Complete customer, quantity, order number, priority, and status.",
+        cancelMsg: "Submission cancelled.",
+        sentMsg: (insp, ped, est) => "Sent to Sheet: " + insp + " (" + ped + " - " + est + ").",
+        noUrlMsg: "Saved to queue: missing /exec URL in GAS_URL.",
+        queuedMsg: (n) => "Offline or blocked: saved to queue (" + n + ").",
+        confirmDialog: (d) =>
+          "Send this record?\n\n" +
+          "Inspector: " + d.inspector + "\n" +
+          "Customer: " + d.cliente + "\n" +
+          "Quantity: " + d.cantidad + "\n" +
+          "Order: " + d.pedido + "\n" +
+          "Priority: " + d.prioridad + "\n" +
+          "Status: " + d.estatus
+      },
+      de: {
+        pageTitle: "Tageskontrolle — Tünkers",
+        appTitle: "Tageskontrolle",
+        lang: "Sprache",
+        online: "● Online",
+        offline: "● Offline",
+        title: "TAGESKONTROLLE",
+        inspector: "Prüfer",
+        select: "Auswählen...",
+        pin: "PIN",
+        confirmBtn: "PRÜFER BESTÄTIGEN",
+        confirmedBtn: "PRÜFER BESTÄTIGT",
+        deniedBtn: "ZUGRIFF VERWEIGERT",
+        cliente: "Kunde",
+        tunkersDe: "Tünkers Deutschland",
+        cantidad: "Stückzahl",
+        pedido: "Auftragsnummer",
+        prioridad: "Priorität",
+        urgente: "Dringend",
+        moderado: "Mittel",
+        estatus: "Status",
+        prod: "In Produktion",
+        lib: "Freigegeben",
+        cal: "In Qualitätsprüfung",
+        rech: "Abgelehnt",
+        ret: "Nacharbeit",
+        enviar: "SPEICHERN UND SENDEN",
+        ready: "Bereit.",
+        confirmedMsg: (insp) => "Prüfer bestätigt: " + insp + ".",
+        missingFields: "Bitte Kunde, Stückzahl, Auftragsnummer, Priorität und Status ausfüllen.",
+        cancelMsg: "Senden abgebrochen.",
+        sentMsg: (insp, ped, est) => "An Sheet gesendet: " + insp + " (" + ped + " - " + est + ").",
+        noUrlMsg: "In Warteschlange gespeichert: /exec-URL in GAS_URL fehlt.",
+        queuedMsg: (n) => "Offline oder blockiert: in Warteschlange (" + n + ").",
+        confirmDialog: (d) =>
+          "Diesen Eintrag senden?\n\n" +
+          "Prüfer: " + d.inspector + "\n" +
+          "Kunde: " + d.cliente + "\n" +
+          "Stückzahl: " + d.cantidad + "\n" +
+          "Auftrag: " + d.pedido + "\n" +
+          "Priorität: " + d.prioridad + "\n" +
+          "Status: " + d.estatus
+      }
+    };
+
+    let currentLang = "es";
+    let confirmState = "idle"; // idle | ok | err
     let enviando = false;
 
-    function msg(t) { document.getElementById("msg").textContent = t; }
+    function t() { return I18N[currentLang] || I18N.es; }
+    function msg(text) { document.getElementById("msg").textContent = text; }
     function cola() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } }
     function guardarCola(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); }
+
     function red() {
+      const tr = t();
       const el = document.getElementById("net");
-      el.textContent = navigator.onLine ? "● En línea" : "● Sin red";
+      el.textContent = navigator.onLine ? tr.online : tr.offline;
       el.style.color = navigator.onLine ? "#22c55e" : "#fbbf24";
     }
 
-    function resetConfirmacion() {
-      inspectorConfirmado = false;
+    function syncConfirmBtn() {
+      const tr = t();
       const btn = document.getElementById("btnConfirmar");
       btn.classList.remove("ok", "err");
-      btn.textContent = "CONFIRMAR INSPECTOR";
+      if (confirmState === "ok") {
+        btn.classList.add("ok");
+        btn.textContent = tr.confirmedBtn;
+      } else if (confirmState === "err") {
+        btn.classList.add("err");
+        btn.textContent = tr.deniedBtn;
+      } else {
+        btn.textContent = tr.confirmBtn;
+      }
+    }
+
+    function setLang(lang) {
+      currentLang = I18N[lang] ? lang : "es";
+      try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
+      document.documentElement.lang = currentLang;
+      document.getElementById("lang").value = currentLang;
+
+      const tr = t();
+      document.title = tr.pageTitle;
+      const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (appleTitle) appleTitle.setAttribute("content", tr.appTitle);
+
+      document.getElementById("lblLang").textContent = tr.lang;
+      document.getElementById("title").textContent = tr.title;
+      document.getElementById("lblInspector").textContent = tr.inspector;
+      document.getElementById("optSelectInspector").textContent = tr.select;
+      document.getElementById("lblPin").textContent = tr.pin;
+      document.getElementById("lblCliente").textContent = tr.cliente;
+      document.getElementById("optSelectCliente").textContent = tr.select;
+      document.getElementById("optTunkersDe").textContent = tr.tunkersDe;
+      document.getElementById("lblCantidad").textContent = tr.cantidad;
+      document.getElementById("lblPedido").textContent = tr.pedido;
+      document.getElementById("lblPrioridad").textContent = tr.prioridad;
+      document.getElementById("optSelectPrioridad").textContent = tr.select;
+      document.getElementById("optUrgente").textContent = tr.urgente;
+      document.getElementById("optModerado").textContent = tr.moderado;
+      document.getElementById("lblEstatus").textContent = tr.estatus;
+      document.getElementById("optSelectEstatus").textContent = tr.select;
+      document.getElementById("optProd").textContent = tr.prod;
+      document.getElementById("optLib").textContent = tr.lib;
+      document.getElementById("optCal").textContent = tr.cal;
+      document.getElementById("optRech").textContent = tr.rech;
+      document.getElementById("optRet").textContent = tr.ret;
+      document.getElementById("btnEnviar").textContent = tr.enviar;
+
+      if (document.getElementById("msg").textContent === I18N.es.ready ||
+          document.getElementById("msg").textContent === I18N.en.ready ||
+          document.getElementById("msg").textContent === I18N.de.ready) {
+        msg(tr.ready);
+      }
+      syncConfirmBtn();
+      red();
+    }
+
+    function resetConfirmacion() {
+      confirmState = "idle";
+      syncConfirmBtn();
     }
 
     function confirmarInspector() {
       const inspector = document.getElementById("inspector").value;
       const pin = document.getElementById("pin").value.trim();
-      const btn = document.getElementById("btnConfirmar");
 
       if (!inspector || PINS[inspector] !== pin) {
-        inspectorConfirmado = false;
-        btn.classList.remove("ok");
-        btn.classList.add("err");
-        btn.textContent = "ACCESO DENEGADO";
+        confirmState = "err";
+        syncConfirmBtn();
         return;
       }
 
-      inspectorConfirmado = true;
-      btn.classList.remove("err");
-      btn.classList.add("ok");
-      btn.textContent = "INSPECTOR CONFIRMADO";
-      msg("Inspector confirmado: " + inspector + ".");
+      confirmState = "ok";
+      syncConfirmBtn();
+      msg(t().confirmedMsg(inspector));
     }
 
     function toggleCamposCliente() {
@@ -229,6 +457,7 @@
 
     async function enviar() {
       if (enviando) return;
+      const tr = t();
 
       const inspector = document.getElementById("inspector").value;
       const pin = document.getElementById("pin").value.trim();
@@ -238,28 +467,17 @@
       const prioridad = document.getElementById("prioridad").value;
       const estatus = document.getElementById("estatus").value;
 
-      if (!inspector || PINS[inspector] !== pin || !inspectorConfirmado) {
-        const btn = document.getElementById("btnConfirmar");
-        inspectorConfirmado = false;
-        btn.classList.remove("ok");
-        btn.classList.add("err");
-        btn.textContent = "ACCESO DENEGADO";
+      if (!inspector || PINS[inspector] !== pin || confirmState !== "ok") {
+        confirmState = "err";
+        syncConfirmBtn();
         return;
       }
       if (!cliente || !cantidad || !pedido || !prioridad || !estatus) {
-        return msg("Completa cliente, piezas, pedido, prioridad y estatus.");
+        return msg(tr.missingFields);
       }
 
-      const ok = confirm(
-        "¿Deseas enviar este registro?\n\n" +
-        "Inspector: " + inspector + "\n" +
-        "Cliente: " + cliente + "\n" +
-        "Piezas: " + cantidad + "\n" +
-        "Pedido: " + pedido + "\n" +
-        "Prioridad: " + prioridad + "\n" +
-        "Estatus: " + estatus
-      );
-      if (!ok) return msg("Envío cancelado.");
+      const ok = confirm(tr.confirmDialog({ inspector, cliente, cantidad, pedido, prioridad, estatus }));
+      if (!ok) return msg(tr.cancelMsg);
 
       const btn = document.getElementById("btnEnviar");
       enviando = true;
@@ -288,11 +506,9 @@
         document.getElementById("pedido").value = "";
         document.getElementById("prioridad").value = "";
         document.getElementById("estatus").value = "";
-        msg("Enviado al Sheet: " + inspector + " (" + pedido + " - " + estatus + ").");
+        msg(tr.sentMsg(inspector, pedido, estatus));
       } catch (e) {
-        msg(e.message === "NO_URL"
-          ? "Guardado en pendientes: falta poner tu URL /exec en GAS_URL."
-          : "Sin conexión o bloqueado: quedó en pendientes (" + arr.length + ").");
+        msg(e.message === "NO_URL" ? tr.noUrlMsg : tr.queuedMsg(arr.length));
       } finally {
         enviando = false;
         btn.disabled = false;
@@ -301,7 +517,10 @@
 
     window.addEventListener("online", red);
     window.addEventListener("offline", red);
-    red();
+
+    let savedLang = "es";
+    try { savedLang = localStorage.getItem(LANG_KEY) || "es"; } catch {}
+    setLang(savedLang);
   </script>
 </body>
 </html>
