@@ -51,6 +51,7 @@
     }
     input, select { background: #0f172a; color: #f8fafc; }
     .btn { background: #f97316; color: #000; font-weight: 800; border: none; cursor: pointer; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-sec { background: #334155; color: #f8fafc; border: none; cursor: pointer; font-weight: 600; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     #reader { margin-top: 12px; border-radius: 10px; overflow: hidden; }
@@ -63,16 +64,6 @@
       font-size: 13px;
       color: #fbbf24;
       white-space: pre-line;
-    }
-    .tip {
-      display: none;
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(249, 115, 22, 0.14);
-      border: 1px solid rgba(249, 115, 22, 0.45);
-      font-size: 13px;
-      color: #fed7aa;
     }
   </style>
 </head>
@@ -113,13 +104,7 @@
     <label>Cliente</label>
     <input id="cliente" type="text" placeholder="Ej. Cliente A">
 
-    <button type="button" class="btn" onclick="enviar()">Guardar y enviar</button>
-    <button type="button" class="btn-sec" onclick="reintentar()">Reintentar pendientes (<span id="cnt">0</span>)</button>
-    <button type="button" class="btn-sec" onclick="toggleTip()">Guardar en pantalla de inicio</button>
-
-    <div id="tip" class="tip">
-      En Safari (iPhone): <strong>Compartir</strong> → <strong>Agregar a pantalla de inicio</strong> → <strong>Agregar</strong>.
-    </div>
+    <button type="button" id="btnEnviar" class="btn" onclick="enviar()">Guardar-enviar</button>
 
     <div id="msg" class="msg">Listo.</div>
   </div>
@@ -129,21 +114,70 @@
     const PINS = { "Arturo": "1234", "Daniela": "2222", "Luis G.": "3333" };
     const KEY = "tunkers_cola_v1";
     let qr = null;
+    let enviando = false;
 
     function msg(t) { document.getElementById("msg").textContent = t; }
     function cola() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } }
-    function guardarCola(arr) {
-      localStorage.setItem(KEY, JSON.stringify(arr));
-      document.getElementById("cnt").textContent = arr.length;
-    }
+    function guardarCola(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); }
     function red() {
       const el = document.getElementById("net");
       el.textContent = navigator.onLine ? "● En línea" : "● Sin red";
       el.style.color = navigator.onLine ? "#22c55e" : "#fbbf24";
     }
-    function toggleTip() {
-      const el = document.getElementById("tip");
-      el.style.display = el.style.display === "block" ? "none" : "block";
+
+    function aplicarQR(raw) {
+      const txt = String(raw || "").trim();
+      const sel = document.getElementById("inspector");
+      const rellenados = [];
+
+      try {
+        const obj = JSON.parse(txt);
+        if (obj && typeof obj === "object") {
+          const insp = obj.inspector || obj.Encargado_Inspeccion || "";
+          const ped = obj.pedido || obj.Numero_Pedido || "";
+          const cli = obj.cliente || obj.Cliente || "";
+          const cant = obj.cantidad ?? obj.Cantidad_Piezas ?? "";
+          if (insp) {
+            const m = [...sel.options].find(o => o.value.toLowerCase() === String(insp).trim().toLowerCase());
+            if (m) { sel.value = m.value; rellenados.push("Inspector: " + m.value); }
+          }
+          if (ped) { document.getElementById("pedido").value = String(ped).trim(); rellenados.push("Pedido: " + ped); }
+          if (cli) { document.getElementById("cliente").value = String(cli).trim(); rellenados.push("Cliente: " + cli); }
+          if (cant !== "") { document.getElementById("cantidad").value = String(cant).trim(); rellenados.push("Piezas: " + cant); }
+          if (rellenados.length) return rellenados.join(" | ");
+        }
+      } catch {}
+
+      const partes = txt.split(/[|;\n]+/).map(s => s.trim()).filter(Boolean);
+      for (const p of partes) {
+        const m = p.match(/^(insp|inspector|encargado|ped|pedido|cli|cliente|cant|cantidad|piezas)\s*[:=]\s*(.+)$/i);
+        if (!m) continue;
+        const k = m[1].toLowerCase();
+        const v = m[2].trim();
+        if (["insp", "inspector", "encargado"].includes(k)) {
+          const opt = [...sel.options].find(o => o.value.toLowerCase() === v.toLowerCase());
+          if (opt) { sel.value = opt.value; rellenados.push("Inspector: " + opt.value); }
+        } else if (["ped", "pedido"].includes(k)) {
+          document.getElementById("pedido").value = v;
+          rellenados.push("Pedido: " + v);
+        } else if (["cli", "cliente"].includes(k)) {
+          document.getElementById("cliente").value = v;
+          rellenados.push("Cliente: " + v);
+        } else if (["cant", "cantidad", "piezas"].includes(k)) {
+          document.getElementById("cantidad").value = v;
+          rellenados.push("Piezas: " + v);
+        }
+      }
+      if (rellenados.length) return rellenados.join(" | ");
+
+      const match = [...sel.options].find(o => o.value.toLowerCase() === txt.toLowerCase());
+      if (match) {
+        sel.value = match.value;
+        return "Inspector seleccionado: " + match.value;
+      }
+
+      document.getElementById("pedido").value = txt;
+      return "QR leído (puesto en Pedido): " + txt;
     }
 
     async function abrirQR() {
@@ -154,11 +188,8 @@
           { facingMode: "environment" },
           { fps: 10, qrbox: 220 },
           async (txt) => {
-            const limpio = txt.trim();
-            const sel = document.getElementById("inspector");
-            const match = [...sel.options].find(o => o.value.toLowerCase() === limpio.toLowerCase());
-            if (match) sel.value = match.value;
-            msg("QR confirmado: " + limpio + (match ? "" : " (selecciona inspector manual)"));
+            const resumen = aplicarQR(txt);
+            msg("QR confirmado: " + resumen);
             await cerrarQR();
           },
           () => {}
@@ -188,6 +219,8 @@
     }
 
     async function enviar() {
+      if (enviando) return;
+
       const inspector = document.getElementById("inspector").value;
       const pin = document.getElementById("pin").value.trim();
       const cantidad = document.getElementById("cantidad").value.trim();
@@ -196,6 +229,19 @@
 
       if (!inspector || PINS[inspector] !== pin) return msg("Inspector o PIN incorrecto.");
       if (!cantidad || !pedido || !cliente) return msg("Faltan piezas, pedido o cliente.");
+
+      const ok = confirm(
+        "¿Deseas enviar este registro?\n\n" +
+        "Inspector: " + inspector + "\n" +
+        "Piezas: " + cantidad + "\n" +
+        "Pedido: " + pedido + "\n" +
+        "Cliente: " + cliente
+      );
+      if (!ok) return msg("Envío cancelado.");
+
+      const btn = document.getElementById("btnEnviar");
+      enviando = true;
+      btn.disabled = true;
 
       const fila = {
         Fecha: new Date().toISOString(),
@@ -220,28 +266,15 @@
       } catch (e) {
         msg(e.message === "NO_URL"
           ? "Guardado en pendientes: falta poner tu URL /exec en GAS_URL."
-          : "Sin conexión o bloqueado: quedó en pendientes.");
+          : "Sin conexión o bloqueado: quedó en pendientes (" + arr.length + ").");
+      } finally {
+        enviando = false;
+        btn.disabled = false;
       }
-    }
-
-    async function reintentar() {
-      const arr = cola();
-      if (!arr.length) return msg("No hay pendientes.");
-      const rest = [];
-      for (const f of arr) {
-        try { await postSheet(f); }
-        catch (e) {
-          if (e.message === "NO_URL") return msg("Falta poner tu URL /exec en GAS_URL.");
-          rest.push(f);
-        }
-      }
-      guardarCola(rest);
-      msg(rest.length ? "Quedaron " + rest.length + " pendientes." : "Pendientes enviados al Sheet.");
     }
 
     window.addEventListener("online", red);
     window.addEventListener("offline", red);
-    guardarCola(cola());
     red();
   </script>
 </body>
