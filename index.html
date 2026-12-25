@@ -80,7 +80,15 @@
       border-top: 1px solid #334155;
     }
     .modo-box.visible { display: block; }
-    .modo-titulo { font-size: 13px; color: #cbd5e1; margin-bottom: 8px; font-weight: 700; }
+    .modo-titulo {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      font-weight: 800;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
     .modo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn-modo {
       margin: 0; padding: 12px 10px; background: #0f172a; color: #e2e8f0;
@@ -127,9 +135,7 @@
     <label id="lblInspector" for="inspector">Inspector</label>
     <select id="inspector" onchange="resetConfirmacion()">
       <option value="" id="optSelectInspector">Selecciona...</option>
-      <option value="Arturo">Arturo</option>
-      <option value="Daniela">Daniela</option>
-      <option value="Luis G.">Luis G.</option>
+      <option value="Arturo Calles">Arturo Calles</option>
     </select>
 
     <label id="lblPin" for="pin">PIN</label>
@@ -138,7 +144,7 @@
     <button type="button" id="btnConfirmar" class="btn-confirm" onclick="confirmarInspector()">CONFIRMAR INSPECTOR</button>
 
     <div id="modoBox" class="modo-box">
-      <div class="modo-titulo" id="lblModo">¿Qué desea hacer?</div>
+      <div class="modo-titulo" id="lblModo">¿QUÉ DESEA HACER?</div>
       <div class="modo-grid">
         <button type="button" id="btnAddPedido" class="btn-modo" onclick="seleccionarModo('add')">Añadir pedido</button>
         <button type="button" id="btnRegPiezas" class="btn-modo" onclick="seleccionarModo('reg')">Registrar piezas</button>
@@ -156,7 +162,7 @@
       </select>
 
       <label id="lblPedidoAdd" for="pedidoAdd">Número de pedido</label>
-      <input id="pedidoAdd" type="text" placeholder="Ej. TM80">
+      <input id="pedidoAdd" type="text">
 
       <label id="lblPrioridadAdd" for="prioridadAdd">Prioridad</label>
       <select id="prioridadAdd">
@@ -176,7 +182,7 @@
       </select>
 
       <label id="lblCantidadAdd" for="cantidadAdd">Cantidad de piezas (inicial)</label>
-      <input id="cantidadAdd" type="number" inputmode="numeric" placeholder="0 si solo es alta">
+      <input id="cantidadAdd" type="number" inputmode="numeric" placeholder="0">
     </div>
 
     <!-- FLUJO B: REGISTRAR PIEZAS SOBRE PEDIDO EXISTENTE -->
@@ -189,7 +195,7 @@
       <div id="metaPedido" class="meta-pedido">Cliente: - | Prioridad: -</div>
 
       <label id="lblCantidadReg" for="cantidadReg">Cantidad de piezas a sumar</label>
-      <input id="cantidadReg" type="number" inputmode="numeric" placeholder="Ej. 10">
+      <input id="cantidadReg" type="number" inputmode="numeric">
 
       <label id="lblEstatusReg" for="estatusReg">Estatus</label>
       <select id="estatusReg">
@@ -209,7 +215,7 @@
 
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbwU_HS8j8zEkKbf1eIqt6GiYyIJueOqnfAFlxlwLfb0r6p-7HWmwfy8E96eCvMVTV668w/exec";
-    const PINS = { "Arturo": "1234", "Daniela": "2222", "Luis G.": "3333" };
+    const PINS = { "Arturo Calles": "2612" };
     const KEY = "tunkers_cola_v1";
     const PEDIDOS_KEY = "tunkers_pedidos_v1";
     const LANG_KEY = "tunkers_lang_v1";
@@ -220,7 +226,7 @@
         online: "● En línea", offline: "● Sin red", title: "CONTROL DIARIO",
         inspector: "Inspector", select: "Selecciona...", selectPedido: "Selecciona un pedido...",
         pin: "PIN", confirmBtn: "CONFIRMAR INSPECTOR", confirmedBtn: "INSPECTOR CONFIRMADO", deniedBtn: "ACCESO DENEGADO",
-        modo: "¿Qué desea hacer?", btnAdd: "Añadir pedido", btnReg: "Registrar piezas",
+        modo: "¿QUÉ DESEA HACER?", btnAdd: "Añadir pedido", btnReg: "Registrar piezas",
         cliente: "Cliente", tunkersDe: "Tünkers Alemania", pedido: "Número de pedido", pedidoReg: "Pedido registrado",
         cantidadAdd: "Cantidad de piezas (inicial)", cantidadReg: "Cantidad de piezas a sumar",
         prioridad: "Prioridad", urgente: "Urgente", moderado: "Moderado",
@@ -248,7 +254,7 @@
         online: "● Online", offline: "● Offline", title: "DAILY CONTROL",
         inspector: "Inspector", select: "Select...", selectPedido: "Select an order...",
         pin: "PIN", confirmBtn: "CONFIRM INSPECTOR", confirmedBtn: "INSPECTOR CONFIRMED", deniedBtn: "ACCESS DENIED",
-        modo: "What would you like to do?", btnAdd: "Add order", btnReg: "Log parts",
+        modo: "WHAT WOULD YOU LIKE TO DO?", btnAdd: "Add order", btnReg: "Log parts",
         cliente: "Customer", tunkersDe: "Tünkers Germany", pedido: "Order number", pedidoReg: "Registered order",
         cantidadAdd: "Part quantity (initial)", cantidadReg: "Part quantity to add",
         prioridad: "Priority", urgente: "Urgent", moderado: "Moderate",
@@ -276,7 +282,7 @@
         online: "● Online", offline: "● Offline", title: "TAGESKONTROLLE",
         inspector: "Prüfer", select: "Auswählen...", selectPedido: "Auftrag wählen...",
         pin: "PIN", confirmBtn: "PRÜFER BESTÄTIGEN", confirmedBtn: "PRÜFER BESTÄTIGT", deniedBtn: "ZUGRIFF VERWEIGERT",
-        modo: "Was möchten Sie tun?", btnAdd: "Auftrag anlegen", btnReg: "Stücke buchen",
+        modo: "WAS MÖCHTEN SIE TUN?", btnAdd: "Auftrag anlegen", btnReg: "Stücke buchen",
         cliente: "Kunde", tunkersDe: "Tünkers Deutschland", pedido: "Auftragsnummer", pedidoReg: "Gespeicherter Auftrag",
         cantidadAdd: "Stückzahl (Start)", cantidadReg: "Stückzahl hinzufügen",
         prioridad: "Priorität", urgente: "Dringend", moderado: "Mittel",
