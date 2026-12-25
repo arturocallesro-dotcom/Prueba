@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Inspección de Calidad — Tünkers</title>
 
-  <!-- Modo app en iPhone (Pantalla de inicio) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Calidad">
@@ -14,56 +13,26 @@
 
   <script src="https://unpkg.com/html5-qrcode" defer></script>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #f97316;
-      --ok: #22c55e;
-      --warn: #fbbf24;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)) 16px;
-      background: var(--bg);
-      color: var(--text);
+      background: #0f172a;
+      color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .box {
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
+      background: #1e293b;
+      border: 1px solid #334155;
       border-radius: 14px;
       padding: 18px;
     }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .badge {
-      background: var(--accent);
-      color: #000;
-      font-weight: 800;
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    .pill {
-      font-size: 12px;
-      color: var(--ok);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-    h1 { margin: 0 0 4px 0; font-size: 20px; }
-    .sub { margin: 0 0 14px 0; font-size: 13px; color: var(--muted); }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .badge { background: #f97316; color: #000; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+    .pill { font-size: 12px; color: #22c55e; }
+    h1 { margin: 0 0 12px 0; font-size: 20px; }
     label { display: block; font-size: 13px; color: #cbd5e1; margin-top: 12px; }
     input, select, button {
       width: 100%;
@@ -73,68 +42,60 @@
       border: 1px solid #475569;
       font-size: 15px;
     }
-    input, select { background: var(--bg); color: var(--text); }
-    .btn { background: var(--accent); color: #000; font-weight: 800; border: none; cursor: pointer; }
-    .btn-sec { background: #334155; color: var(--text); border: none; cursor: pointer; font-weight: 600; }
+    input, select { background: #0f172a; color: #f8fafc; }
+    .btn { background: #f97316; color: #000; font-weight: 800; border: none; cursor: pointer; }
+    .btn-sec { background: #334155; color: #f8fafc; border: none; cursor: pointer; font-weight: 600; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     #reader { margin-top: 12px; border-radius: 10px; overflow: hidden; }
     .msg {
       margin-top: 12px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--border);
+      background: #0f172a;
+      border: 1px solid #334155;
       font-size: 13px;
-      color: var(--warn);
+      color: #fbbf24;
       white-space: pre-line;
     }
-    .install-tip {
-      margin-top: 14px;
-      padding: 12px;
+    .tip {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(249, 115, 22, 0.12);
-      border: 1px solid rgba(249, 115, 22, 0.4);
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.45);
       font-size: 13px;
       color: #fed7aa;
-      display: none;
-    }
-    .footer-meta {
-      margin-top: 12px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
     }
   </style>
 </head>
 <body>
   <div class="box">
     <div class="top">
-      <span class="badge">TÜNKERS DE MÉXICO</span>
-      <span class="pill" id="net-pill">● En línea</span>
+      <span class="badge">TÜNKERS</span>
+      <span class="pill" id="net">● En línea</span>
     </div>
     <h1>Inspección de Calidad</h1>
-    <p class="sub">Escanea QR o elige inspector + PIN para registrar.</p>
 
     <div class="row">
-      <button type="button" class="btn" onclick="iniciarCamara()">Escanear QR</button>
-      <button type="button" class="btn-sec" onclick="detenerCamara()">Cerrar cámara</button>
+      <button type="button" class="btn" onclick="abrirQR()">Escanear QR</button>
+      <button type="button" class="btn-sec" onclick="cerrarQR()">Cerrar cámara</button>
     </div>
     <div id="reader"></div>
 
     <label>Inspector</label>
     <select id="inspector">
-      <option value="">Selecciona inspector...</option>
+      <option value="">Selecciona...</option>
       <option value="Arturo">Arturo</option>
       <option value="Daniela">Daniela</option>
       <option value="Luis G.">Luis G.</option>
     </select>
 
-    <label>PIN (4 dígitos)</label>
-    <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Ej. 1111">
+    <label>PIN</label>
+    <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="1234">
 
     <label>Cantidad de piezas</label>
-    <input id="cantidad" type="number" inputmode="numeric" min="0" placeholder="0">
+    <input id="cantidad" type="number" inputmode="numeric" placeholder="0">
 
     <label>Número de pedido</label>
     <input id="pedido" type="text" placeholder="Ej. PED-104">
@@ -142,122 +103,89 @@
     <label>Cliente</label>
     <input id="cliente" type="text" placeholder="Ej. Cliente A">
 
-    <label>ID Ronda</label>
-    <input id="ronda" type="text" placeholder="Ej. R1">
+    <button type="button" class="btn" onclick="enviar()">Guardar y enviar</button>
+    <button type="button" class="btn-sec" onclick="reintentar()">Reintentar pendientes (<span id="cnt">0</span>)</button>
+    <button type="button" class="btn-sec" onclick="toggleTip()">Guardar en pantalla de inicio</button>
 
-    <button type="button" class="btn" onclick="enviarRegistro()">Guardar y enviar</button>
-    <button type="button" class="btn-sec" onclick="reintentarPendientes()">Reintentar pendientes</button>
-    <button type="button" class="btn-sec" onclick="toggleGuiaInstalar()">Guardar en pantalla de inicio</button>
-
-    <div id="install-tip" class="install-tip">
-      <strong>En iPhone (Safari):</strong> toca <strong>Compartir</strong> (cuadro con flecha) → <strong>Agregar a pantalla de inicio</strong> → <strong>Agregar</strong>. Si ya tenías el acceso viejo, bórralo antes.
+    <div id="tip" class="tip">
+      En Safari (iPhone): <strong>Compartir</strong> → <strong>Agregar a pantalla de inicio</strong> → <strong>Agregar</strong>.
     </div>
 
-    <div id="msg" class="msg">Listo para capturar.</div>
-
-    <div class="footer-meta">
-      <span id="pend-count">Pendientes: 0</span>
-      <span>Cola local activa</span>
-    </div>
+    <div id="msg" class="msg">Listo.</div>
   </div>
 
   <script>
-    // Pega aquí tu URL /exec de Google Apps Script si quieres envío automático:
-    const GAS_URL = "";
-    const PINS = { "Arturo": "1111", "Daniela": "2222", "Luis G.": "3333" };
-    const STORAGE_KEY = "cola_tunkers_pendientes";
-    let scanner = null;
+    const GAS_URL = "TU_URL_DE_APPS_SCRIPT_AQUI";
+    const PINS = { "Arturo": "1234", "Daniela": "2222", "Luis G.": "3333" };
+    const KEY = "tunkers_cola_v1";
+    let qr = null;
 
-    function setMsg(texto) {
-      document.getElementById("msg").textContent = texto;
+    function msg(t) { document.getElementById("msg").textContent = t; }
+    function cola() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } }
+    function guardarCola(arr) {
+      localStorage.setItem(KEY, JSON.stringify(arr));
+      document.getElementById("cnt").textContent = arr.length;
+    }
+    function red() {
+      const el = document.getElementById("net");
+      el.textContent = navigator.onLine ? "● En línea" : "● Sin red";
+      el.style.color = navigator.onLine ? "#22c55e" : "#fbbf24";
+    }
+    function toggleTip() {
+      const el = document.getElementById("tip");
+      el.style.display = el.style.display === "block" ? "none" : "block";
     }
 
-    function leerCola() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-      catch { return []; }
-    }
-
-    function guardarCola(cola) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cola));
-      actualizarContador();
-    }
-
-    function actualizarContador() {
-      const cola = leerCola();
-      document.getElementById("pend-count").textContent = "Pendientes: " + cola.length;
-      const online = navigator.onLine;
-      const pill = document.getElementById("net-pill");
-      pill.textContent = online ? "● En línea" : "● Sin red";
-      pill.style.color = online ? "#22c55e" : "#fbbf24";
-    }
-
-    function toggleGuiaInstalar() {
-      const el = document.getElementById("install-tip");
-      el.style.display = (el.style.display === "block") ? "none" : "block";
-    }
-
-    async function iniciarCamara() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setMsg("Este navegador no expone cámara aquí. Abre en Safari con HTTPS o usa el selector de inspector.");
-        return;
-      }
-      if (typeof Html5Qrcode === "undefined") {
-        setMsg("No cargó el lector QR. Usa el selector de inspector y PIN.");
-        return;
-      }
+    async function abrirQR() {
+      if (typeof Html5Qrcode === "undefined") return msg("No cargó el lector QR. Elige inspector manual.");
       try {
-        if (!scanner) scanner = new Html5Qrcode("reader");
-        await scanner.start(
+        if (!qr) qr = new Html5Qrcode("reader");
+        await qr.start(
           { facingMode: "environment" },
           { fps: 10, qrbox: 220 },
-          (decodedText) => {
-            const nombre = decodedText.trim();
+          async (txt) => {
+            const limpio = txt.trim();
             const sel = document.getElementById("inspector");
-            if ([...sel.options].some(o => o.value === nombre)) sel.value = nombre;
-            setMsg("QR leído: " + nombre + ". Escribe tu PIN.");
-            detenerCamara();
+            const match = [...sel.options].find(o => o.value.toLowerCase() === limpio.toLowerCase());
+            if (match) sel.value = match.value;
+            msg("QR confirmado: " + limpio + (match ? "" : " (selecciona inspector manual)"));
+            await cerrarQR();
           },
           () => {}
         );
-      } catch (err) {
-        setMsg("Cámara bloqueada o no disponible: " + (err.message || err) + "\nRevisa Ajustes > Safari > Cámara o usa el selector.");
+      } catch (e) {
+        msg("Error de cámara: " + (e.message || e));
       }
     }
 
-    async function detenerCamara() {
-      if (scanner && scanner.isScanning) {
-        await scanner.stop();
-        scanner.clear();
+    async function cerrarQR() {
+      if (qr && qr.isScanning) {
+        await qr.stop();
+        qr.clear();
       }
     }
 
-    async function mandarFila(fila) {
-      if (!GAS_URL) return false;
+    async function postSheet(fila) {
+      if (!GAS_URL || GAS_URL.includes("TU_URL_DE_APPS_SCRIPT_AQUI")) {
+        throw new Error("NO_URL");
+      }
       await fetch(GAS_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(fila)
       });
-      return true;
     }
 
-    async function enviarRegistro() {
+    async function enviar() {
       const inspector = document.getElementById("inspector").value;
       const pin = document.getElementById("pin").value.trim();
       const cantidad = document.getElementById("cantidad").value.trim();
       const pedido = document.getElementById("pedido").value.trim();
       const cliente = document.getElementById("cliente").value.trim();
-      const ronda = document.getElementById("ronda").value.trim();
 
-      if (!inspector || PINS[inspector] !== pin) {
-        setMsg("Inspector o PIN incorrecto.");
-        return;
-      }
-      if (!cantidad || !pedido || !cliente) {
-        setMsg("Completa Cantidad de piezas, Número de pedido y Cliente.");
-        return;
-      }
+      if (!inspector || PINS[inspector] !== pin) return msg("Inspector o PIN incorrecto.");
+      if (!cantidad || !pedido || !cliente) return msg("Faltan piezas, pedido o cliente.");
 
       const fila = {
         Fecha: new Date().toISOString(),
@@ -265,55 +193,46 @@
         Cantidad_Piezas: Number(cantidad),
         Numero_Pedido: pedido,
         Cliente: cliente,
-        ID_Ronda: ronda || "R1"
+        ID_Ronda: "R1"
       };
 
-      const cola = leerCola();
-      cola.push(fila);
-      guardarCola(cola);
+      const arr = cola();
+      arr.push(fila);
+      guardarCola(arr);
 
-      if (GAS_URL && navigator.onLine) {
-        try {
-          await mandarFila(fila);
-          cola.pop();
-          guardarCola(cola);
-          document.getElementById("cantidad").value = "";
-          document.getElementById("pedido").value = "";
-          setMsg("Enviado al Sheet correctamente.");
-          return;
-        } catch {
-          setMsg("Sin envío directo; quedó en Pendientes.");
-          return;
-        }
+      try {
+        await postSheet(fila);
+        arr.pop();
+        guardarCola(arr);
+        document.getElementById("cantidad").value = "";
+        document.getElementById("pedido").value = "";
+        msg("Enviado al Sheet: " + inspector + " (" + pedido + ").");
+      } catch (e) {
+        msg(e.message === "NO_URL"
+          ? "Guardado en pendientes: falta poner tu URL /exec en GAS_URL."
+          : "Sin conexión o bloqueado: quedó en pendientes.");
       }
-      setMsg(GAS_URL ? "Guardado en Pendientes (sin red)." : "Guardado en Pendientes (falta pegar GAS_URL).");
     }
 
-    async function reintentarPendientes() {
-      if (!GAS_URL) {
-        setMsg("Pega tu URL /exec en GAS_URL dentro de index.html para reenviar.");
-        return;
-      }
-      const cola = leerCola();
-      if (!cola.length) {
-        setMsg("No hay filas pendientes.");
-        return;
-      }
-      const restantes = [];
-      for (const fila of cola) {
-        try {
-          await mandarFila(fila);
-        } catch {
-          restantes.push(fila);
+    async function reintentar() {
+      const arr = cola();
+      if (!arr.length) return msg("No hay pendientes.");
+      const rest = [];
+      for (const f of arr) {
+        try { await postSheet(f); }
+        catch (e) {
+          if (e.message === "NO_URL") return msg("Falta poner tu URL /exec en GAS_URL.");
+          rest.push(f);
         }
       }
-      guardarCola(restantes);
-      setMsg(restantes.length ? "Quedaron " + restantes.length + " pendientes." : "Todos los pendientes se enviaron.");
+      guardarCola(rest);
+      msg(rest.length ? "Quedaron " + rest.length + " pendientes." : "Pendientes enviados al Sheet.");
     }
 
-    window.addEventListener("online", actualizarContador);
-    window.addEventListener("offline", actualizarContador);
-    actualizarContador();
+    window.addEventListener("online", red);
+    window.addEventListener("offline", red);
+    guardarCola(cola());
+    red();
   </script>
 </body>
 </html>
