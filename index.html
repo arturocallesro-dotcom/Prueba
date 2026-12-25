@@ -55,12 +55,12 @@
       font-size: 15px;
     }
     input, select { background: #0f172a; color: #f8fafc; }
-    .btn { background: #f97316; color: #000; font-weight: 800; border: none; cursor: pointer; text-transform: uppercase; }
+    .btn { background: #f97316; color: #000; font-weight: 800; border: none; cursor: pointer; text-transform: uppercase; margin-top: 16px; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-confirm {
       display: block;
       width: auto;
-      min-width: 220px;
+      min-width: 230px;
       margin: 12px auto 0 auto;
       padding: 11px 22px;
       background: #334155;
@@ -76,6 +76,17 @@
     .btn-confirm.ok {
       background: #22c55e;
       color: #052e16;
+    }
+    .btn-confirm.err {
+      background: #ef4444;
+      color: #ffffff;
+    }
+    .detalle-cliente {
+      display: none;
+      margin-top: 4px;
+    }
+    .detalle-cliente.visible {
+      display: block;
     }
     .msg {
       margin-top: 12px;
@@ -113,14 +124,38 @@
 
     <button type="button" id="btnConfirmar" class="btn-confirm" onclick="confirmarInspector()">CONFIRMAR INSPECTOR</button>
 
-    <label>Cantidad de piezas</label>
-    <input id="cantidad" type="number" inputmode="numeric" placeholder="0">
-
-    <label>Número de pedido</label>
-    <input id="pedido" type="text" placeholder="Ej. PED-104">
-
     <label>Cliente</label>
-    <input id="cliente" type="text" placeholder="Ej. Cliente A">
+    <select id="cliente" onchange="toggleCamposCliente()">
+      <option value="">Selecciona...</option>
+      <option value="COMAU">COMAU</option>
+      <option value="Prodismo">Prodismo</option>
+      <option value="Tünkers Alemania">Tünkers Alemania</option>
+    </select>
+
+    <div id="camposCliente" class="detalle-cliente">
+      <label>Cantidad de piezas</label>
+      <input id="cantidad" type="number" inputmode="numeric">
+
+      <label>Número de pedido</label>
+      <input id="pedido" type="text">
+
+      <label>Prioridad</label>
+      <select id="prioridad">
+        <option value="">Selecciona...</option>
+        <option value="Urgente">Urgente</option>
+        <option value="Moderado">Moderado</option>
+      </select>
+
+      <label>Estatus</label>
+      <select id="estatus">
+        <option value="">Selecciona...</option>
+        <option value="En producción">En producción</option>
+        <option value="Liberada">Liberada</option>
+        <option value="En calidad">En calidad</option>
+        <option value="Rechazada">Rechazada</option>
+        <option value="En retrabajo">En retrabajo</option>
+      </select>
+    </div>
 
     <button type="button" id="btnEnviar" class="btn" onclick="enviar()">GUARDAR Y ENVIAR</button>
 
@@ -146,7 +181,7 @@
     function resetConfirmacion() {
       inspectorConfirmado = false;
       const btn = document.getElementById("btnConfirmar");
-      btn.classList.remove("ok");
+      btn.classList.remove("ok", "err");
       btn.textContent = "CONFIRMAR INSPECTOR";
     }
 
@@ -156,14 +191,28 @@
       const btn = document.getElementById("btnConfirmar");
 
       if (!inspector || PINS[inspector] !== pin) {
-        resetConfirmacion();
-        return msg("Inspector o PIN incorrecto.");
+        inspectorConfirmado = false;
+        btn.classList.remove("ok");
+        btn.classList.add("err");
+        btn.textContent = "ACCESO DENEGADO";
+        return;
       }
 
       inspectorConfirmado = true;
+      btn.classList.remove("err");
       btn.classList.add("ok");
       btn.textContent = "INSPECTOR CONFIRMADO";
       msg("Inspector confirmado: " + inspector + ".");
+    }
+
+    function toggleCamposCliente() {
+      const cliente = document.getElementById("cliente").value;
+      const cont = document.getElementById("camposCliente");
+      if (cliente) {
+        cont.classList.add("visible");
+      } else {
+        cont.classList.remove("visible");
+      }
     }
 
     async function postSheet(fila) {
@@ -183,25 +232,32 @@
 
       const inspector = document.getElementById("inspector").value;
       const pin = document.getElementById("pin").value.trim();
+      const cliente = document.getElementById("cliente").value;
       const cantidad = document.getElementById("cantidad").value.trim();
       const pedido = document.getElementById("pedido").value.trim();
-      const cliente = document.getElementById("cliente").value.trim();
+      const prioridad = document.getElementById("prioridad").value;
+      const estatus = document.getElementById("estatus").value;
 
-      if (!inspector || PINS[inspector] !== pin) {
-        resetConfirmacion();
-        return msg("Inspector o PIN incorrecto.");
+      if (!inspector || PINS[inspector] !== pin || !inspectorConfirmado) {
+        const btn = document.getElementById("btnConfirmar");
+        inspectorConfirmado = false;
+        btn.classList.remove("ok");
+        btn.classList.add("err");
+        btn.textContent = "ACCESO DENEGADO";
+        return;
       }
-      if (!inspectorConfirmado) {
-        return msg("Primero presiona CONFIRMAR INSPECTOR.");
+      if (!cliente || !cantidad || !pedido || !prioridad || !estatus) {
+        return msg("Completa cliente, piezas, pedido, prioridad y estatus.");
       }
-      if (!cantidad || !pedido || !cliente) return msg("Faltan piezas, pedido o cliente.");
 
       const ok = confirm(
         "¿Deseas enviar este registro?\n\n" +
         "Inspector: " + inspector + "\n" +
+        "Cliente: " + cliente + "\n" +
         "Piezas: " + cantidad + "\n" +
         "Pedido: " + pedido + "\n" +
-        "Cliente: " + cliente
+        "Prioridad: " + prioridad + "\n" +
+        "Estatus: " + estatus
       );
       if (!ok) return msg("Envío cancelado.");
 
@@ -215,7 +271,9 @@
         Cantidad_Piezas: Number(cantidad),
         Numero_Pedido: pedido,
         Cliente: cliente,
-        ID_Ronda: "R1"
+        ID_Ronda: "R1",
+        Prioridad: prioridad,
+        Estatus: estatus
       };
 
       const arr = cola();
@@ -228,7 +286,9 @@
         guardarCola(arr);
         document.getElementById("cantidad").value = "";
         document.getElementById("pedido").value = "";
-        msg("Enviado al Sheet: " + inspector + " (" + pedido + ").");
+        document.getElementById("prioridad").value = "";
+        document.getElementById("estatus").value = "";
+        msg("Enviado al Sheet: " + inspector + " (" + pedido + " - " + estatus + ").");
       } catch (e) {
         msg(e.message === "NO_URL"
           ? "Guardado en pendientes: falta poner tu URL /exec en GAS_URL."
