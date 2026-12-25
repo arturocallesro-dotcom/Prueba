@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Inspección de Calidad — Tünkers</title>
+  <title>Control Diario — Tünkers</title>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Calidad">
+  <meta name="apple-mobile-web-app-title" content="Control Diario">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f172a">
 
@@ -16,7 +16,6 @@
   <link rel="apple-touch-icon" sizes="180x180" href="LOGOTUNER.webp">
   <link rel="icon" type="image/webp" href="LOGOTUNER.webp">
 
-  <script src="https://unpkg.com/html5-qrcode" defer></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -39,7 +38,13 @@
     .brand img { height: 38px; width: auto; border-radius: 8px; object-fit: contain; }
     .badge { background: #f97316; color: #000; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
     .pill { font-size: 12px; color: #22c55e; }
-    h1 { margin: 0 0 12px 0; font-size: 20px; }
+    h1 {
+      margin: 0 0 12px 0;
+      font-size: 20px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
     label { display: block; font-size: 13px; color: #cbd5e1; margin-top: 12px; }
     input, select, button {
       width: 100%;
@@ -50,11 +55,28 @@
       font-size: 15px;
     }
     input, select { background: #0f172a; color: #f8fafc; }
-    .btn { background: #f97316; color: #000; font-weight: 800; border: none; cursor: pointer; }
+    .btn { background: #f97316; color: #000; font-weight: 800; border: none; cursor: pointer; text-transform: uppercase; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-sec { background: #334155; color: #f8fafc; border: none; cursor: pointer; font-weight: 600; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    #reader { margin-top: 12px; border-radius: 10px; overflow: hidden; }
+    .btn-confirm {
+      display: block;
+      width: auto;
+      min-width: 220px;
+      margin: 12px auto 0 auto;
+      padding: 11px 22px;
+      background: #334155;
+      color: #f8fafc;
+      font-weight: 800;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      text-transform: uppercase;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn-confirm.ok {
+      background: #22c55e;
+      color: #052e16;
+    }
     .msg {
       margin-top: 12px;
       padding: 10px 12px;
@@ -76,16 +98,10 @@
       </div>
       <span class="pill" id="net">● En línea</span>
     </div>
-    <h1>Inspección de Calidad</h1>
-
-    <div class="row">
-      <button type="button" class="btn" onclick="abrirQR()">Escanear QR</button>
-      <button type="button" class="btn-sec" onclick="cerrarQR()">Cerrar cámara</button>
-    </div>
-    <div id="reader"></div>
+    <h1>CONTROL DIARIO</h1>
 
     <label>Inspector</label>
-    <select id="inspector">
+    <select id="inspector" onchange="resetConfirmacion()">
       <option value="">Selecciona...</option>
       <option value="Arturo">Arturo</option>
       <option value="Daniela">Daniela</option>
@@ -93,7 +109,9 @@
     </select>
 
     <label>PIN</label>
-    <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="1234">
+    <input id="pin" type="password" inputmode="numeric" maxlength="4" oninput="resetConfirmacion()">
+
+    <button type="button" id="btnConfirmar" class="btn-confirm" onclick="confirmarInspector()">CONFIRMAR INSPECTOR</button>
 
     <label>Cantidad de piezas</label>
     <input id="cantidad" type="number" inputmode="numeric" placeholder="0">
@@ -104,7 +122,7 @@
     <label>Cliente</label>
     <input id="cliente" type="text" placeholder="Ej. Cliente A">
 
-    <button type="button" id="btnEnviar" class="btn" onclick="enviar()">Guardar-enviar</button>
+    <button type="button" id="btnEnviar" class="btn" onclick="enviar()">GUARDAR Y ENVIAR</button>
 
     <div id="msg" class="msg">Listo.</div>
   </div>
@@ -113,7 +131,7 @@
     const GAS_URL = "https://script.google.com/macros/s/AKfycbwU_HS8j8zEkKbf1eIqt6GiYyIJueOqnfAFlxlwLfb0r6p-7HWmwfy8E96eCvMVTV668w/exec";
     const PINS = { "Arturo": "1234", "Daniela": "2222", "Luis G.": "3333" };
     const KEY = "tunkers_cola_v1";
-    let qr = null;
+    let inspectorConfirmado = false;
     let enviando = false;
 
     function msg(t) { document.getElementById("msg").textContent = t; }
@@ -125,85 +143,27 @@
       el.style.color = navigator.onLine ? "#22c55e" : "#fbbf24";
     }
 
-    function aplicarQR(raw) {
-      const txt = String(raw || "").trim();
-      const sel = document.getElementById("inspector");
-      const rellenados = [];
-
-      try {
-        const obj = JSON.parse(txt);
-        if (obj && typeof obj === "object") {
-          const insp = obj.inspector || obj.Encargado_Inspeccion || "";
-          const ped = obj.pedido || obj.Numero_Pedido || "";
-          const cli = obj.cliente || obj.Cliente || "";
-          const cant = obj.cantidad ?? obj.Cantidad_Piezas ?? "";
-          if (insp) {
-            const m = [...sel.options].find(o => o.value.toLowerCase() === String(insp).trim().toLowerCase());
-            if (m) { sel.value = m.value; rellenados.push("Inspector: " + m.value); }
-          }
-          if (ped) { document.getElementById("pedido").value = String(ped).trim(); rellenados.push("Pedido: " + ped); }
-          if (cli) { document.getElementById("cliente").value = String(cli).trim(); rellenados.push("Cliente: " + cli); }
-          if (cant !== "") { document.getElementById("cantidad").value = String(cant).trim(); rellenados.push("Piezas: " + cant); }
-          if (rellenados.length) return rellenados.join(" | ");
-        }
-      } catch {}
-
-      const partes = txt.split(/[|;\n]+/).map(s => s.trim()).filter(Boolean);
-      for (const p of partes) {
-        const m = p.match(/^(insp|inspector|encargado|ped|pedido|cli|cliente|cant|cantidad|piezas)\s*[:=]\s*(.+)$/i);
-        if (!m) continue;
-        const k = m[1].toLowerCase();
-        const v = m[2].trim();
-        if (["insp", "inspector", "encargado"].includes(k)) {
-          const opt = [...sel.options].find(o => o.value.toLowerCase() === v.toLowerCase());
-          if (opt) { sel.value = opt.value; rellenados.push("Inspector: " + opt.value); }
-        } else if (["ped", "pedido"].includes(k)) {
-          document.getElementById("pedido").value = v;
-          rellenados.push("Pedido: " + v);
-        } else if (["cli", "cliente"].includes(k)) {
-          document.getElementById("cliente").value = v;
-          rellenados.push("Cliente: " + v);
-        } else if (["cant", "cantidad", "piezas"].includes(k)) {
-          document.getElementById("cantidad").value = v;
-          rellenados.push("Piezas: " + v);
-        }
-      }
-      if (rellenados.length) return rellenados.join(" | ");
-
-      const match = [...sel.options].find(o => o.value.toLowerCase() === txt.toLowerCase());
-      if (match) {
-        sel.value = match.value;
-        return "Inspector seleccionado: " + match.value;
-      }
-
-      document.getElementById("pedido").value = txt;
-      return "QR leído (puesto en Pedido): " + txt;
+    function resetConfirmacion() {
+      inspectorConfirmado = false;
+      const btn = document.getElementById("btnConfirmar");
+      btn.classList.remove("ok");
+      btn.textContent = "CONFIRMAR INSPECTOR";
     }
 
-    async function abrirQR() {
-      if (typeof Html5Qrcode === "undefined") return msg("No cargó el lector QR. Elige inspector manual.");
-      try {
-        if (!qr) qr = new Html5Qrcode("reader");
-        await qr.start(
-          { facingMode: "environment" },
-          { fps: 10, qrbox: 220 },
-          async (txt) => {
-            const resumen = aplicarQR(txt);
-            msg("QR confirmado: " + resumen);
-            await cerrarQR();
-          },
-          () => {}
-        );
-      } catch (e) {
-        msg("Error de cámara: " + (e.message || e));
-      }
-    }
+    function confirmarInspector() {
+      const inspector = document.getElementById("inspector").value;
+      const pin = document.getElementById("pin").value.trim();
+      const btn = document.getElementById("btnConfirmar");
 
-    async function cerrarQR() {
-      if (qr && qr.isScanning) {
-        await qr.stop();
-        qr.clear();
+      if (!inspector || PINS[inspector] !== pin) {
+        resetConfirmacion();
+        return msg("Inspector o PIN incorrecto.");
       }
+
+      inspectorConfirmado = true;
+      btn.classList.add("ok");
+      btn.textContent = "INSPECTOR CONFIRMADO";
+      msg("Inspector confirmado: " + inspector + ".");
     }
 
     async function postSheet(fila) {
@@ -227,7 +187,13 @@
       const pedido = document.getElementById("pedido").value.trim();
       const cliente = document.getElementById("cliente").value.trim();
 
-      if (!inspector || PINS[inspector] !== pin) return msg("Inspector o PIN incorrecto.");
+      if (!inspector || PINS[inspector] !== pin) {
+        resetConfirmacion();
+        return msg("Inspector o PIN incorrecto.");
+      }
+      if (!inspectorConfirmado) {
+        return msg("Primero presiona CONFIRMAR INSPECTOR.");
+      }
       if (!cantidad || !pedido || !cliente) return msg("Faltan piezas, pedido o cliente.");
 
       const ok = confirm(
