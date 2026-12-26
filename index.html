@@ -34,21 +34,9 @@
       padding: 18px;
       transition: box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .box.flash-ok {
-      border-color: #22c55e;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
-    }
-    .box.flash-err {
-      border-color: #ef4444;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35);
-    }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .box.flash-ok { border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35); }
+    .box.flash-err { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35); }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand img { height: 38px; width: auto; border-radius: 8px; object-fit: contain; }
     .badge { background: #f97316; color: #000; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
@@ -60,37 +48,25 @@
     }
     .pill { font-size: 12px; color: #22c55e; white-space: nowrap; }
     .queue-pill {
-      display: none;
-      font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+      display: none; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
       background: rgba(251, 191, 36, 0.16); border: 1px solid #fbbf24; color: #fbbf24;
       white-space: nowrap; cursor: pointer;
     }
     .queue-pill.visible { display: inline-block; }
-
     .btn-burger {
       width: 40px; height: 36px; margin: 0; padding: 0;
       display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
       background: #0f172a; border: 1px solid #475569; border-radius: 8px; cursor: pointer;
     }
-    .btn-burger span {
-      display: block; width: 18px; height: 2px; background: #f8fafc; border-radius: 2px;
-    }
-
-    h1 {
-      margin: 0 0 12px 0; font-size: 20px; text-align: center;
-      text-transform: uppercase; letter-spacing: 0.04em;
-    }
+    .btn-burger span { display: block; width: 18px; height: 2px; background: #f8fafc; border-radius: 2px; }
+    h1 { margin: 0 0 12px 0; font-size: 20px; text-align: center; text-transform: uppercase; letter-spacing: 0.04em; }
     label { display: block; font-size: 13px; color: #cbd5e1; margin-top: 12px; }
     input, select, button {
       width: 100%; padding: 13px; margin-top: 6px;
       border-radius: 10px; border: 1px solid #475569; font-size: 15px;
     }
     input, select { background: #0f172a; color: #f8fafc; }
-    .btn {
-      background: #f97316; color: #000; font-weight: 800;
-      border: none; cursor: pointer; text-transform: uppercase; margin-top: 16px;
-      min-height: 48px;
-    }
+    .btn { background: #f97316; color: #000; font-weight: 800; border: none; cursor: pointer; text-transform: uppercase; margin-top: 16px; min-height: 48px; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-confirm {
       display: block; width: auto; min-width: 240px; margin: 12px auto 0 auto;
@@ -100,144 +76,60 @@
     }
     .btn-confirm.ok { background: #22c55e; color: #052e16; }
     .btn-confirm.err { background: #ef4444; color: #ffffff; }
-
-    .modo-box {
-      display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid #334155;
-    }
+    .modo-box { display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid #334155; }
     .modo-box.visible { display: block; }
-    .modo-titulo {
-      font-size: 13px; color: #cbd5e1; margin-bottom: 8px; font-weight: 800;
-      text-align: center; text-transform: uppercase; letter-spacing: 0.04em;
-    }
+    .modo-titulo { font-size: 13px; color: #cbd5e1; margin-bottom: 8px; font-weight: 800; text-align: center; text-transform: uppercase; letter-spacing: 0.04em; }
     .modo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-modo {
-      margin: 0; padding: 13px 10px; background: #0f172a; color: #e2e8f0;
-      border: 1px solid #475569; font-weight: 800; font-size: 14px; cursor: pointer;
-    }
+    .btn-modo { margin: 0; padding: 13px 10px; background: #0f172a; color: #e2e8f0; border: 1px solid #475569; font-weight: 800; font-size: 14px; cursor: pointer; }
     .btn-modo.active { background: #f97316; color: #000; border-color: #f97316; }
-
     .seccion { display: none; margin-top: 6px; }
     .seccion.visible { display: block; }
-    .pedido-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-      align-items: center;
-    }
+    .pedido-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
     .pedido-row select { margin-top: 6px; }
     .btn-quitar {
-      width: auto;
-      margin: 6px 0 0 0;
-      padding: 13px 12px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid #ef4444;
-      color: #fca5a5;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      cursor: pointer;
-      white-space: nowrap;
+      width: auto; margin: 6px 0 0 0; padding: 13px 12px;
+      background: rgba(239, 68, 68, 0.14); border: 1px solid #ef4444; color: #fca5a5;
+      font-size: 12px; font-weight: 800; text-transform: uppercase; cursor: pointer; white-space: nowrap;
     }
     .btn-quitar:disabled { opacity: 0.4; cursor: not-allowed; }
-    .meta-pedido {
-      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-      background: #0f172a; border: 1px solid #334155; font-size: 13px; color: #94a3b8;
-    }
+    .meta-pedido { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; font-size: 13px; color: #94a3b8; }
     .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-    .chip {
-      margin: 0; padding: 9px 6px; font-size: 13px; font-weight: 800;
-      background: #0f172a; color: #f8fafc; border: 1px solid #475569; cursor: pointer;
-    }
+    .chip { margin: 0; padding: 9px 6px; font-size: 13px; font-weight: 800; background: #0f172a; color: #f8fafc; border: 1px solid #475569; cursor: pointer; }
     .chip:hover { border-color: #f97316; color: #f97316; }
-
-    .msg {
-      margin-top: 12px; padding: 11px 12px; border-radius: 10px;
-      background: #0f172a; border: 1px solid #334155;
-      font-size: 13px; color: #fbbf24; white-space: pre-line;
-    }
-
-    .panel {
-      margin-top: 16px; padding-top: 14px; border-top: 1px solid #334155;
-    }
-    .panel-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      margin-bottom: 8px;
-    }
+    .msg { margin-top: 12px; padding: 11px 12px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; font-size: 13px; color: #fbbf24; white-space: pre-line; }
+    .panel { margin-top: 16px; padding-top: 14px; border-top: 1px solid #334155; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .panel-title { font-size: 12px; font-weight: 800; text-transform: uppercase; color: #cbd5e1; letter-spacing: 0.04em; }
     .hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
-    .hist-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 9px 11px; border-radius: 10px; background: #0f172a; border: 1px solid #334155;
-      font-size: 12px;
-    }
+    .hist-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; font-size: 12px; }
     .hist-main { display: flex; flex-direction: column; gap: 2px; }
     .hist-pedido { font-weight: 800; color: #f8fafc; }
     .hist-sub { color: #94a3b8; }
-    .tag {
-      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
-    }
+    .tag { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
     .tag.ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid #22c55e; }
     .tag.pend { background: rgba(251, 191, 36, 0.16); color: #fbbf24; border: 1px solid #fbbf24; }
-
-    /* Menú hamburguesa deslizable (no invasivo) */
-    .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.62);
-      display: none; justify-content: flex-end; z-index: 60;
-    }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.62); display: none; justify-content: flex-end; z-index: 60; }
     .drawer-backdrop.open { display: flex; }
-    .drawer-panel {
-      width: min(92vw, 410px); height: 100%;
-      background: #1e293b; border-left: 1px solid #334155;
-      padding: calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)) 16px;
-      display: flex; flex-direction: column; gap: 12px;
-      overflow-y: auto;
-    }
-    .drawer-head {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding-bottom: 10px; border-bottom: 1px solid #334155;
-    }
+    .drawer-panel { width: min(92vw, 410px); height: 100%; background: #1e293b; border-left: 1px solid #334155; padding: calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)) 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #334155; }
     .drawer-title { margin: 0; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
-    .btn-close-drawer {
-      width: auto; margin: 0; padding: 6px 12px;
-      background: #0f172a; color: #f8fafc; border: 1px solid #475569;
-      font-size: 12px; font-weight: 800; cursor: pointer;
-    }
+    .btn-close-drawer { width: auto; margin: 0; padding: 6px 12px; background: #0f172a; color: #f8fafc; border: 1px solid #475569; font-size: 12px; font-weight: 800; cursor: pointer; }
     .drawer-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
-    .drawer-item-btn {
-      margin: 0; padding: 11px 12px; text-align: left;
-      background: #0f172a; color: #f8fafc; border: 1px solid #f97316;
-      font-size: 13px; font-weight: 800; cursor: pointer;
-    }
+    .drawer-item-btn { margin: 0; padding: 11px 12px; text-align: left; background: #0f172a; color: #f8fafc; border: 1px solid #f97316; font-size: 13px; font-weight: 800; cursor: pointer; }
     .drawer-count { font-size: 12px; color: #94a3b8; }
     .drawer-hist { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex: 1; }
-
-    /* Modal comprobante */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 70;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 70; }
     .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 440px; background: #1e293b;
-      border: 1px solid #475569; border-radius: 14px; padding: 18px;
-    }
+    .modal-card { width: 100%; max-width: 440px; background: #1e293b; border: 1px solid #475569; border-radius: 14px; padding: 18px; }
     .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .modal-title { margin: 0; font-size: 16px; font-weight: 800; text-transform: uppercase; }
-    .prio-chip {
-      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: uppercase;
-    }
+    .prio-chip { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: uppercase; }
     .prio-chip.urgente { background: #fecaca; color: #7f1d1d; }
     .prio-chip.moderado { background: #fef08a; color: #713f12; }
-    .resumen-box {
-      background: #0f172a; border: 1px solid #334155; border-left: 4px solid #f97316;
-      border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.55;
-    }
+    .resumen-box { background: #0f172a; border: 1px solid #334155; border-left: 4px solid #f97316; border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.55; }
     .resumen-box.urgente { border-left-color: #ef4444; }
     .resumen-box.moderado { border-left-color: #eab308; }
-    .warn-dup {
-      display: none; margin-top: 10px; padding: 9px 11px; border-radius: 8px;
-      background: rgba(239, 68, 68, 0.16); border: 1px solid #ef4444; color: #fca5a5; font-size: 12px; font-weight: 700;
-    }
+    .warn-dup { display: none; margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: rgba(239, 68, 68, 0.16); border: 1px solid #ef4444; color: #fca5a5; font-size: 12px; font-weight: 700; }
     .warn-dup.visible { display: block; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
     .btn-cancel { margin: 0; background: #334155; color: #f8fafc; border: none; font-weight: 800; cursor: pointer; }
@@ -288,7 +180,7 @@
       </div>
     </div>
 
-    <!-- FLUJO A: AÑADIR PEDIDO NUEVO -->
+    <!-- FLUJO A: AÑADIR PEDIDO (CANTIDAD REQUERIDA / DIRECCIÓN) -->
     <div id="secAdd" class="seccion">
       <label id="lblClienteAdd" for="clienteAdd">Cliente</label>
       <select id="clienteAdd">
@@ -318,7 +210,7 @@
         <option value="En retrabajo" class="optRet">En retrabajo</option>
       </select>
 
-      <label id="lblCantidadAdd" for="cantidadAdd">Cantidad de piezas (inicial)</label>
+      <label id="lblCantidadAdd" for="cantidadAdd">Cantidad requerida (dirección)</label>
       <input id="cantidadAdd" type="number" inputmode="numeric" min="0" placeholder="0">
     </div>
 
@@ -359,7 +251,6 @@
 
     <div id="msg" class="msg">Listo.</div>
 
-    <!-- HISTORIAL RÁPIDO (ÚLTIMOS 5) -->
     <div class="panel">
       <div class="panel-head">
         <span class="panel-title" id="lblTurno">Últimos 5 movimientos</span>
@@ -368,7 +259,6 @@
     </div>
   </div>
 
-  <!-- MENÚ HAMBURGUESA DESLIZABLE -->
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="cerrarMenuBackdrop(event)">
     <aside class="drawer-panel" role="dialog" aria-label="Menú">
       <div class="drawer-head">
@@ -384,7 +274,6 @@
     </aside>
   </div>
 
-  <!-- MODAL COMPROBANTE -->
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-top">
@@ -417,7 +306,7 @@
         modo: "¿QUÉ DESEA HACER?", btnAdd: "Añadir pedido", btnReg: "Registrar piezas",
         cliente: "Cliente", tunkersDe: "Tünkers Alemania", pedido: "Número de pedido", pedidoReg: "Pedido registrado",
         removeBtn: "Quitar", removedMsg: (ped) => "Pedido quitado de la lista: " + ped + ".",
-        cantidadAdd: "Cantidad de piezas (inicial)", cantidadReg: "Cantidad de piezas a sumar",
+        cantidadAdd: "Cantidad requerida (dirección)", cantidadReg: "Cantidad de piezas a sumar",
         prioridad: "Prioridad", urgente: "Urgente", moderado: "Moderado",
         estatus: "Estatus", prod: "En producción", lib: "Liberada", cal: "En calidad", rech: "Rechazada", ret: "En retrabajo",
         enviar: "GUARDAR Y ENVIAR", sending: "ENVIANDO...", ready: "Listo.",
@@ -434,7 +323,7 @@
         syncedTag: "Sincronizado", pendingTag: "Pendiente",
         modalTitle: "Comprobante de envío", cancel: "Cancelar", confirmSend: "Confirmar envío",
         menuTitle: "Menú", closeMenu: "Cerrar", fullHistory: "Historial completo", syncPending: "Sincronizar pendientes",
-        totalRecords: (n) => n + (n === 1 ? " registro enviado/guardado" : " registros enviados/guardados")
+        totalRecords: (n) => n + (n === 1 ? " registro" : " registros")
       },
       en: {
         pageTitle: "Daily Control — Tünkers", appTitle: "Daily Control", lang: "Language",
@@ -444,7 +333,7 @@
         modo: "WHAT WOULD YOU LIKE TO DO?", btnAdd: "Add order", btnReg: "Log parts",
         cliente: "Customer", tunkersDe: "Tünkers Germany", pedido: "Order number", pedidoReg: "Registered order",
         removeBtn: "Remove", removedMsg: (ped) => "Removed order from list: " + ped + ".",
-        cantidadAdd: "Part quantity (initial)", cantidadReg: "Part quantity to add",
+        cantidadAdd: "Required quantity (management)", cantidadReg: "Part quantity to add",
         prioridad: "Priority", urgente: "Urgent", moderado: "Moderate",
         estatus: "Status", prod: "In production", lib: "Released", cal: "In quality", rech: "Rejected", ret: "Rework",
         enviar: "SAVE AND SEND", sending: "SENDING...", ready: "Ready.",
@@ -471,7 +360,7 @@
         modo: "WAS MÖCHTEN SIE TUN?", btnAdd: "Auftrag anlegen", btnReg: "Stücke buchen",
         cliente: "Kunde", tunkersDe: "Tünkers Deutschland", pedido: "Auftragsnummer", pedidoReg: "Gespeicherter Auftrag",
         removeBtn: "Entfernen", removedMsg: (ped) => "Auftrag aus Liste entfernt: " + ped + ".",
-        cantidadAdd: "Stückzahl (Start)", cantidadReg: "Stückzahl hinzufügen",
+        cantidadAdd: "Sollmenge (Vorgabe)", cantidadReg: "Stückzahl hinzufügen",
         prioridad: "Priorität", urgente: "Dringend", moderado: "Mittel",
         estatus: "Status", prod: "In Produktion", lib: "Freigegeben", cal: "In Qualitätsprüfung", rech: "Abgelehnt", ret: "Nacharbeit",
         enviar: "SPEICHERN UND SENDEN", sending: "SENDEN...", ready: "Bereit.",
@@ -504,18 +393,12 @@
     function normalizarPedido(str) { return String(str || "").trim().replace(/\s+/g, " ").toUpperCase(); }
 
     function feedback(tipo) {
-      try {
-        if (navigator.vibrate) {
-          navigator.vibrate(tipo === "ok" ? [25, 35, 25] : [60, 40, 60]);
-        }
-      } catch {}
-
+      try { if (navigator.vibrate) navigator.vibrate(tipo === "ok" ? [25, 35, 25] : [60, 40, 60]); } catch {}
       const box = document.getElementById("mainBox");
       box.classList.remove("flash-ok", "flash-err");
       void box.offsetWidth;
       box.classList.add(tipo === "ok" ? "flash-ok" : "flash-err");
       setTimeout(() => box.classList.remove("flash-ok", "flash-err"), 420);
-
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) {
@@ -536,26 +419,13 @@
 
     function cola() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } }
     function guardarCola(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); syncQueueBadge(); renderHistorial(); }
-
     function historial() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch { return []; } }
     function guardarHistorial(arr) { localStorage.setItem(HIST_KEY, JSON.stringify(arr)); renderHistorial(); }
 
-    function abrirMenu() {
-      renderHistorialCompleto();
-      document.getElementById("drawerBackdrop").classList.add("open");
-      feedback("ok");
-    }
-    function cerrarMenu() {
-      document.getElementById("drawerBackdrop").classList.remove("open");
-    }
-    function cerrarMenuBackdrop(ev) {
-      if (ev.target && ev.target.id === "drawerBackdrop") cerrarMenu();
-    }
-    function enfocarHistorialCompleto() {
-      renderHistorialCompleto();
-      const list = document.getElementById("drawerHistList");
-      if (list) list.scrollTop = 0;
-    }
+    function abrirMenu() { renderHistorialCompleto(); document.getElementById("drawerBackdrop").classList.add("open"); feedback("ok"); }
+    function cerrarMenu() { document.getElementById("drawerBackdrop").classList.remove("open"); }
+    function cerrarMenuBackdrop(ev) { if (ev.target && ev.target.id === "drawerBackdrop") cerrarMenu(); }
+    function enfocarHistorialCompleto() { renderHistorialCompleto(); document.getElementById("drawerHistList").scrollTop = 0; }
 
     function syncQueueBadge() {
       const n = cola().length;
@@ -564,9 +434,7 @@
       badge.classList.toggle("visible", n > 0);
     }
 
-    function getPedidos() {
-      try { return JSON.parse(localStorage.getItem(PEDIDOS_KEY) || "[]"); } catch { return []; }
-    }
+    function getPedidos() { try { return JSON.parse(localStorage.getItem(PEDIDOS_KEY) || "[]"); } catch { return []; } }
     function guardarPedidoCatalogo(pedidoObj) {
       const lista = getPedidos();
       const idx = lista.findIndex((p) => normalizarPedido(p.pedido) === normalizarPedido(pedidoObj.pedido));
@@ -579,8 +447,7 @@
       const sel = document.getElementById("pedidoReg");
       const pedido = sel.value;
       if (!pedido) return;
-      const filtrada = getPedidos().filter((p) => p.pedido !== pedido);
-      localStorage.setItem(PEDIDOS_KEY, JSON.stringify(filtrada));
+      localStorage.setItem(PEDIDOS_KEY, JSON.stringify(getPedidos().filter((p) => p.pedido !== pedido)));
       sel.value = "";
       renderPedidosSelect();
       feedback("ok");
@@ -608,16 +475,13 @@
     }
 
     function onPedidoRegChange() {
-      const sel = document.getElementById("pedidoReg");
-      const pedido = sel.value;
+      const pedido = document.getElementById("pedidoReg").value;
       document.getElementById("btnQuitarPedido").disabled = !pedido;
       const found = getPedidos().find((p) => p.pedido === pedido);
       const meta = document.getElementById("metaPedido");
-      if (!found) {
-        meta.textContent = `${t().cliente}: - | ${t().prioridad}: -`;
-      } else {
-        meta.textContent = `${t().cliente}: ${found.cliente} | ${t().prioridad}: ${found.prioridad}`;
-      }
+      meta.textContent = !found
+        ? `${t().cliente}: - | ${t().prioridad}: -`
+        : `${t().cliente}: ${found.cliente} | ${t().prioridad}: ${found.prioridad}`;
     }
 
     function sumarChip(delta) {
@@ -638,15 +502,9 @@
       const tr = t();
       const btn = document.getElementById("btnConfirmar");
       btn.classList.remove("ok", "err");
-      if (confirmState === "ok") {
-        btn.classList.add("ok");
-        btn.textContent = tr.confirmedBtn;
-      } else if (confirmState === "err") {
-        btn.classList.add("err");
-        btn.textContent = tr.deniedBtn;
-      } else {
-        btn.textContent = tr.confirmBtn;
-      }
+      if (confirmState === "ok") { btn.classList.add("ok"); btn.textContent = tr.confirmedBtn; }
+      else if (confirmState === "err") { btn.classList.add("err"); btn.textContent = tr.deniedBtn; }
+      else { btn.textContent = tr.confirmBtn; }
     }
 
     function setLang(lang) {
@@ -654,7 +512,6 @@
       try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
       document.documentElement.lang = currentLang;
       document.getElementById("lang").value = currentLang;
-
       const tr = t();
       document.title = tr.pageTitle;
       const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
@@ -668,7 +525,6 @@
       document.getElementById("lblModo").textContent = tr.modo;
       document.getElementById("btnAddPedido").textContent = tr.btnAdd;
       document.getElementById("btnRegPiezas").textContent = tr.btnReg;
-
       document.querySelectorAll(".optSelectCliente").forEach((e) => (e.textContent = tr.select));
       document.querySelectorAll(".optTunkersDe").forEach((e) => (e.textContent = tr.tunkersDe));
       document.querySelectorAll(".optSelectPrioridad").forEach((e) => (e.textContent = tr.select));
@@ -680,19 +536,16 @@
       document.querySelectorAll(".optCal").forEach((e) => (e.textContent = tr.cal));
       document.querySelectorAll(".optRech").forEach((e) => (e.textContent = tr.rech));
       document.querySelectorAll(".optRet").forEach((e) => (e.textContent = tr.ret));
-
       document.getElementById("lblClienteAdd").textContent = tr.cliente;
       document.getElementById("lblPedidoAdd").textContent = tr.pedido;
       document.getElementById("lblPrioridadAdd").textContent = tr.prioridad;
       document.getElementById("lblEstatusAdd").textContent = tr.estatus;
       document.getElementById("lblCantidadAdd").textContent = tr.cantidadAdd;
-
       document.getElementById("lblPedidoReg").textContent = tr.pedidoReg;
       document.getElementById("btnQuitarPedido").textContent = tr.removeBtn;
       document.getElementById("lblCantidadReg").textContent = tr.cantidadReg;
       document.getElementById("lblEstatusReg").textContent = tr.estatus;
       document.getElementById("btnEnviar").textContent = enviando ? tr.sending : tr.enviar;
-
       document.getElementById("lblTurno").textContent = tr.turno;
       document.getElementById("drawerTitle").textContent = tr.menuTitle;
       document.getElementById("btnCloseDrawer").textContent = tr.closeMenu;
@@ -711,8 +564,7 @@
     }
 
     function resetConfirmacion() {
-      confirmState = "idle";
-      modoActual = null;
+      confirmState = "idle"; modoActual = null;
       document.getElementById("modoBox").classList.remove("visible");
       document.getElementById("secAdd").classList.remove("visible");
       document.getElementById("secReg").classList.remove("visible");
@@ -723,17 +575,8 @@
     function confirmarInspector() {
       const inspector = document.getElementById("inspector").value;
       const pin = document.getElementById("pin").value.trim();
-
-      if (!inspector || PINS[inspector] !== pin) {
-        confirmState = "err";
-        syncConfirmBtn();
-        feedback("err");
-        return;
-      }
-
-      confirmState = "ok";
-      syncConfirmBtn();
-      feedback("ok");
+      if (!inspector || PINS[inspector] !== pin) { confirmState = "err"; syncConfirmBtn(); feedback("err"); return; }
+      confirmState = "ok"; syncConfirmBtn(); feedback("ok");
       document.getElementById("modoBox").classList.add("visible");
       msg(t().confirmedMsg(inspector));
     }
@@ -745,36 +588,18 @@
       document.getElementById("secAdd").classList.toggle("visible", modo === "add");
       document.getElementById("secReg").classList.toggle("visible", modo === "reg");
       document.getElementById("btnEnviar").style.display = "block";
-
-      if (modo === "add") {
-        setTimeout(() => document.getElementById("pedidoAdd").focus(), 50);
-      } else {
-        renderPedidosSelect();
-        setTimeout(() => document.getElementById("pedidoReg").focus(), 50);
-        if (getPedidos().length === 0) msg(t().noPedidos);
-      }
+      if (modo === "add") setTimeout(() => document.getElementById("pedidoAdd").focus(), 50);
+      else { renderPedidosSelect(); setTimeout(() => document.getElementById("pedidoReg").focus(), 50); if (!getPedidos().length) msg(t().noPedidos); }
     }
 
     function abrirComprobante() {
       if (enviando) return;
       const tr = t();
-
       const inspector = document.getElementById("inspector").value;
       const pin = document.getElementById("pin").value.trim();
-      if (!inspector || PINS[inspector] !== pin || confirmState !== "ok" || !modoActual) {
-        confirmState = "err";
-        syncConfirmBtn();
-        feedback("err");
-        return;
-      }
+      if (!inspector || PINS[inspector] !== pin || confirmState !== "ok" || !modoActual) { confirmState = "err"; syncConfirmBtn(); feedback("err"); return; }
 
-      let cliente = "";
-      let pedido = "";
-      let prioridad = "";
-      let estatus = "";
-      let cantidadNum = 0;
-      let existeDuplicado = false;
-
+      let cliente = "", pedido = "", prioridad = "", estatus = "", cantidadNum = 0, existeDuplicado = false;
       if (modoActual === "add") {
         cliente = document.getElementById("clienteAdd").value;
         pedido = normalizarPedido(document.getElementById("pedidoAdd").value);
@@ -783,38 +608,20 @@
         estatus = document.getElementById("estatusAdd").value;
         const cantRaw = document.getElementById("cantidadAdd").value.trim();
         cantidadNum = cantRaw === "" ? 0 : Number(cantRaw);
-
-        if (!cliente || !pedido || !prioridad || !estatus || !Number.isFinite(cantidadNum) || cantidadNum < 0) {
-          feedback("err");
-          return msg(tr.missingAdd);
-        }
+        if (!cliente || !pedido || !prioridad || !estatus || !Number.isFinite(cantidadNum) || cantidadNum < 0) { feedback("err"); return msg(tr.missingAdd); }
         existeDuplicado = getPedidos().some((p) => normalizarPedido(p.pedido) === pedido);
       } else {
         pedido = document.getElementById("pedidoReg").value;
         const cantRaw = document.getElementById("cantidadReg").value.trim();
         estatus = document.getElementById("estatusReg").value;
         cantidadNum = Number(cantRaw);
-
         const catalogItem = getPedidos().find((p) => p.pedido === pedido);
-        if (!pedido || !catalogItem || !estatus || !Number.isFinite(cantidadNum) || cantidadNum <= 0) {
-          feedback("err");
-          return msg(tr.missingReg);
-        }
-        cliente = catalogItem.cliente;
-        prioridad = catalogItem.prioridad;
+        if (!pedido || !catalogItem || !estatus || !Number.isFinite(cantidadNum) || cantidadNum <= 0) { feedback("err"); return msg(tr.missingReg); }
+        cliente = catalogItem.cliente; prioridad = catalogItem.prioridad;
       }
 
       const idLocal = "TX-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
-      borradorEnvio = {
-        idLocal,
-        modo: modoActual,
-        inspector,
-        cliente,
-        pedido,
-        cantidadNum,
-        prioridad,
-        estatus
-      };
+      borradorEnvio = { idLocal, modo: modoActual, inspector, cliente, pedido, cantidadNum, prioridad, estatus };
 
       const prioNorm = prioridad.toLowerCase();
       const chip = document.getElementById("modalPrioChip");
@@ -822,53 +629,33 @@
       chip.textContent = prioridad;
       chip.className = "prio-chip " + (prioNorm.includes("urg") || prioNorm.includes("dring") ? "urgente" : "moderado");
       box.className = "resumen-box " + (prioNorm.includes("urg") || prioNorm.includes("dring") ? "urgente" : "moderado");
-
       box.innerHTML =
         `<div><strong>${tr.inspector}:</strong> ${inspector}</div>` +
         `<div><strong>${tr.cliente}:</strong> ${cliente}</div>` +
         `<div><strong>${tr.pedido}:</strong> ${pedido}</div>` +
-        `<div><strong>${tr.cantidadAdd.split(" (")[0]}:</strong> ${cantidadNum}</div>` +
+        `<div><strong>${modoActual === "add" ? tr.cantidadAdd : tr.cantidadReg}:</strong> ${cantidadNum}</div>` +
         `<div><strong>${tr.estatus}:</strong> ${estatus}</div>`;
 
       const warn = document.getElementById("modalDupWarn");
-      if (existeDuplicado) {
-        warn.textContent = tr.dupWarn(pedido);
-        warn.classList.add("visible");
-      } else {
-        warn.classList.remove("visible");
-      }
-
+      warn.textContent = tr.dupWarn(pedido);
+      warn.classList.toggle("visible", existeDuplicado);
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
-    function cerrarComprobante() {
-      document.getElementById("modalBackdrop").classList.remove("open");
-      borradorEnvio = null;
-      msg(t().cancelMsg);
-    }
+    function cerrarComprobante() { document.getElementById("modalBackdrop").classList.remove("open"); borradorEnvio = null; msg(t().cancelMsg); }
 
     async function postSheet(fila) {
-      if (!GAS_URL || GAS_URL.includes("TU_URL_DE_APPS_SCRIPT_AQUI")) {
-        throw new Error("NO_URL");
-      }
-      await fetch(GAS_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fila)
-      });
+      if (!GAS_URL || GAS_URL.includes("TU_URL_DE_APPS_SCRIPT_AQUI")) throw new Error("NO_URL");
+      await fetch(GAS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fila) });
     }
 
     async function confirmarEnvioModal() {
       if (!borradorEnvio || enviando) return;
       const d = borradorEnvio;
       document.getElementById("modalBackdrop").classList.remove("open");
-
       const tr = t();
       const btn = document.getElementById("btnEnviar");
-      enviando = true;
-      btn.disabled = true;
-      btn.textContent = tr.sending;
+      enviando = true; btn.disabled = true; btn.textContent = tr.sending;
 
       const ahora = new Date();
       const fila = {
@@ -878,40 +665,26 @@
         Cantidad_Piezas: d.cantidadNum,
         Numero_Pedido: d.pedido,
         Cliente: d.cliente,
-        ID_Ronda: d.modo === "add" ? "ALTA" : "R1",
         Prioridad: d.prioridad,
-        Estatus: d.estatus
+        Estatus: d.estatus,
+        ID_Ronda: d.modo === "add" ? "ALTA" : "R1"
       };
 
-      const arr = cola();
-      arr.push(fila);
-      guardarCola(arr);
-
+      const arr = cola(); arr.push(fila); guardarCola(arr);
       const hist = historial();
       hist.unshift({
         idLocal: d.idLocal,
         fechaCorta: ahora.toLocaleDateString([], { day: "2-digit", month: "2-digit" }),
         hora: ahora.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        fechaIso: fila.Fecha,
-        inspector: d.inspector,
-        cliente: d.cliente,
-        pedido: d.pedido,
-        cantidad: d.cantidadNum,
-        prioridad: d.prioridad,
-        estatus: d.estatus,
-        modo: d.modo,
-        estado: "pendiente"
+        fechaIso: fila.Fecha, inspector: d.inspector, cliente: d.cliente, pedido: d.pedido,
+        cantidad: d.cantidadNum, prioridad: d.prioridad, estatus: d.estatus, modo: d.modo, estado: "pendiente"
       });
       guardarHistorial(hist);
 
       try {
         await postSheet(fila);
-        const nuevaCola = cola().filter((x) => x.idLocal !== d.idLocal);
-        guardarCola(nuevaCola);
-
-        const nuevoHist = historial().map((h) => (h.idLocal === d.idLocal ? { ...h, estado: "enviado" } : h));
-        guardarHistorial(nuevoHist);
-
+        guardarCola(cola().filter((x) => x.idLocal !== d.idLocal));
+        guardarHistorial(historial().map((h) => (h.idLocal === d.idLocal ? { ...h, estado: "enviado" } : h)));
         if (d.modo === "add") {
           guardarPedidoCatalogo({ pedido: d.pedido, cliente: d.cliente, prioridad: d.prioridad });
           document.getElementById("pedidoAdd").value = "";
@@ -922,103 +695,54 @@
           document.getElementById("cantidadReg").value = "";
           document.getElementById("estatusReg").value = "";
         }
-
-        feedback("ok");
-        msg(tr.sentMsg(d.inspector, d.pedido, d.estatus));
-      } catch (e) {
-        feedback("err");
-        msg(tr.queuedMsg(cola().length));
+        feedback("ok"); msg(tr.sentMsg(d.inspector, d.pedido, d.estatus));
+      } catch {
+        feedback("err"); msg(tr.queuedMsg(cola().length));
       } finally {
-        enviando = false;
-        borradorEnvio = null;
-        btn.disabled = false;
-        btn.textContent = tr.enviar;
+        enviando = false; borradorEnvio = null; btn.disabled = false; btn.textContent = tr.enviar;
       }
     }
 
     async function flushCola() {
       if (sincronizando || !navigator.onLine) return;
-      const arr = cola();
-      if (!arr.length) return;
-
-      sincronizando = true;
-      const restantes = [];
-      let enviados = 0;
-
+      const arr = cola(); if (!arr.length) return;
+      sincronizando = true; const restantes = []; let enviados = 0;
       try {
         for (const fila of arr) {
           try {
-            await postSheet(fila);
-            enviados += 1;
-            const h = historial().map((item) => (item.idLocal === fila.idLocal ? { ...item, estado: "enviado" } : item));
-            guardarHistorial(h);
-          } catch {
-            restantes.push(fila);
-          }
+            await postSheet(fila); enviados += 1;
+            guardarHistorial(historial().map((item) => (item.idLocal === fila.idLocal ? { ...item, estado: "enviado" } : item)));
+          } catch { restantes.push(fila); }
         }
         guardarCola(restantes);
-        if (enviados > 0 && restantes.length === 0) {
-          feedback("ok");
-          msg(t().syncedMsg(enviados));
-        }
-      } finally {
-        sincronizando = false;
-      }
+        if (enviados > 0 && !restantes.length) { feedback("ok"); msg(t().syncedMsg(enviados)); }
+      } finally { sincronizando = false; }
     }
 
     function itemHistHtml(it, incluirFecha) {
-      const tr = t();
-      const isOk = it.estado === "enviado";
+      const tr = t(); const isOk = it.estado === "enviado";
       const fechaTxt = incluirFecha && it.fechaCorta ? `${it.fechaCorta} ` : "";
-      return `
-        <div class="hist-item">
-          <div class="hist-main">
-            <span class="hist-pedido">${fechaTxt}${it.hora} · ${it.pedido} (${it.cantidad})</span>
-            <span class="hist-sub">${it.cliente} · ${it.estatus}</span>
-          </div>
-          <span class="tag ${isOk ? "ok" : "pend"}">${isOk ? tr.syncedTag : tr.pendingTag}</span>
-        </div>
-      `;
+      const modoTxt = it.modo === "add" ? "ALTA" : "R1";
+      return `<div class="hist-item"><div class="hist-main"><span class="hist-pedido">${fechaTxt}${it.hora} · ${it.pedido} (${it.cantidad})</span><span class="hist-sub">${it.cliente} · ${it.estatus} · ${modoTxt}</span></div><span class="tag ${isOk ? "ok" : "pend"}">${isOk ? tr.syncedTag : tr.pendingTag}</span></div>`;
     }
 
     function renderHistorial() {
-      const cont = document.getElementById("histList");
-      const items = historial().slice(0, 5);
-      const tr = t();
-      if (!items.length) {
-        cont.innerHTML = `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>`;
-      } else {
-        cont.innerHTML = items.map((it) => itemHistHtml(it, false)).join("");
-      }
+      const cont = document.getElementById("histList"); const items = historial().slice(0, 5); const tr = t();
+      cont.innerHTML = !items.length ? `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>` : items.map((it) => itemHistHtml(it, false)).join("");
       renderHistorialCompleto();
     }
 
     function renderHistorialCompleto() {
-      const items = historial();
-      const tr = t();
+      const items = historial(); const tr = t();
       document.getElementById("drawerCount").textContent = tr.totalRecords(items.length);
       const cont = document.getElementById("drawerHistList");
-      if (!items.length) {
-        cont.innerHTML = `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>`;
-      } else {
-        cont.innerHTML = items.map((it) => itemHistHtml(it, true)).join("");
-      }
+      cont.innerHTML = !items.length ? `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>` : items.map((it) => itemHistHtml(it, true)).join("");
     }
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-      });
-    }
-
-    window.addEventListener("online", () => {
-      red();
-      flushCola();
-    });
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+    window.addEventListener("online", () => { red(); flushCola(); });
     window.addEventListener("offline", red);
-
-    let savedLang = "es";
-    try { savedLang = localStorage.getItem(LANG_KEY) || "es"; } catch {}
+    let savedLang = "es"; try { savedLang = localStorage.getItem(LANG_KEY) || "es"; } catch {}
     setLang(savedLang);
     setTimeout(flushCola, 1500);
   </script>
