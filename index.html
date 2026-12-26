@@ -216,7 +216,16 @@
 
       <div id="metaPedido" class="meta-pedido">Cliente: - | Prioridad: -</div>
 
-      <label id="lblCantidadReg" for="cantidadReg">Cantidad de piezas a sumar</label>
+      <label id="lblOrigenReg" for="origenReg">Origen / Mover de</label>
+      <select id="origenReg">
+        <option value="Nuevo" class="optOrigNuevo">Nuevo / Piso</option>
+        <option value="En calidad" class="optCal">En calidad</option>
+        <option value="En retrabajo" class="optRet">En retrabajo</option>
+        <option value="Rechazada" class="optRech">Rechazada</option>
+        <option value="En producción" class="optProd">En producción</option>
+      </select>
+
+      <label id="lblCantidadReg" for="cantidadReg">Cantidad de piezas</label>
       <input id="cantidadReg" type="number" inputmode="numeric" min="1">
 
       <div class="chips">
@@ -226,7 +235,7 @@
         <button type="button" class="chip" onclick="sumarChip(100)">+100</button>
       </div>
 
-      <label id="lblEstatusReg" for="estatusReg">Estatus</label>
+      <label id="lblEstatusReg" for="estatusReg">Estatus destino</label>
       <select id="estatusReg">
         <option value="" class="optSelectEstatus">Selecciona...</option>
         <option value="En producción" class="optProd">En producción</option>
@@ -296,14 +305,15 @@
         modo: "¿QUÉ DESEA HACER?", btnAdd: "Añadir pedido", btnReg: "Registrar piezas",
         cliente: "Cliente", tunkersDe: "Tünkers Alemania", pedido: "Número de pedido", pedidoReg: "Pedido registrado",
         removeBtn: "Quitar", removedMsg: (ped) => "Pedido quitado de la lista: " + ped + ".",
-        cantidadAdd: "Cantidad requerida", cantidadReg: "Cantidad de piezas a sumar",
+        origen: "Origen / Mover de", origNuevo: "Nuevo / Piso",
+        cantidadAdd: "Cantidad requerida", cantidadReg: "Cantidad de piezas",
         prioridad: "Prioridad", urgente: "Urgente", moderado: "Moderado",
-        estatus: "Estatus", altaStatus: "Alta", prod: "En producción", lib: "Liberada", cal: "En calidad", rech: "Rechazada", ret: "En retrabajo",
+        estatus: "Estatus destino", altaStatus: "Alta", prod: "En producción", lib: "Liberada", cal: "En calidad", rech: "Rechazada", ret: "En retrabajo",
         enviar: "GUARDAR Y ENVIAR", sending: "ENVIANDO...", ready: "Listo.",
         confirmedMsg: (insp) => "Inspector confirmado: " + insp + ". Elige una opción.",
         noPedidos: "No hay pedidos guardados aún. Usa 'Añadir pedido' primero.",
         missingAdd: "Completa cliente, número de pedido y prioridad.",
-        missingReg: "Selecciona un pedido, un estatus y una cantidad mayor a 0.",
+        missingReg: "Selecciona un pedido, un estatus destino y una cantidad mayor a 0.",
         cancelMsg: "Envío cancelado.",
         sentMsg: (insp, ped, est) => "Enviado al Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Sin conexión o bloqueado: quedó en pendientes (" + n + ").",
@@ -323,14 +333,15 @@
         modo: "WHAT WOULD YOU LIKE TO DO?", btnAdd: "Add order", btnReg: "Log parts",
         cliente: "Customer", tunkersDe: "Tünkers Germany", pedido: "Order number", pedidoReg: "Registered order",
         removeBtn: "Remove", removedMsg: (ped) => "Removed order from list: " + ped + ".",
-        cantidadAdd: "Required quantity", cantidadReg: "Part quantity to add",
+        origen: "Source / Move from", origNuevo: "New / Floor",
+        cantidadAdd: "Required quantity", cantidadReg: "Part quantity",
         prioridad: "Priority", urgente: "Urgent", moderado: "Moderate",
-        estatus: "Status", altaStatus: "Created", prod: "In production", lib: "Released", cal: "In quality", rech: "Rejected", ret: "Rework",
+        estatus: "Target status", altaStatus: "Created", prod: "In production", lib: "Released", cal: "In quality", rech: "Rejected", ret: "Rework",
         enviar: "SAVE AND SEND", sending: "SENDING...", ready: "Ready.",
         confirmedMsg: (insp) => "Inspector confirmed: " + insp + ". Choose an option.",
         noPedidos: "No saved orders yet. Use 'Add order' first.",
         missingAdd: "Complete customer, order number, and priority.",
-        missingReg: "Select an order, status, and a quantity greater than 0.",
+        missingReg: "Select an order, target status, and a quantity greater than 0.",
         cancelMsg: "Submission cancelled.",
         sentMsg: (insp, ped, est) => "Sent to Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline or blocked: saved to queue (" + n + ").",
@@ -350,14 +361,15 @@
         modo: "WAS MÖCHTEN SIE TUN?", btnAdd: "Auftrag anlegen", btnReg: "Stücke buchen",
         cliente: "Kunde", tunkersDe: "Tünkers Deutschland", pedido: "Auftragsnummer", pedidoReg: "Gespeicherter Auftrag",
         removeBtn: "Entfernen", removedMsg: (ped) => "Auftrag aus Liste entfernt: " + ped + ".",
-        cantidadAdd: "Sollmenge", cantidadReg: "Stückzahl hinzufügen",
+        origen: "Quelle / Verschieben von", origNuevo: "Neu / Werk",
+        cantidadAdd: "Sollmenge", cantidadReg: "Stückzahl",
         prioridad: "Priorität", urgente: "Dringend", moderado: "Mittel",
-        estatus: "Status", altaStatus: "Angelegt", prod: "In Produktion", lib: "Freigegeben", cal: "In Qualitätsprüfung", rech: "Abgelehnt", ret: "Nacharbeit",
+        estatus: "Zielstatus", altaStatus: "Angelegt", prod: "In Produktion", lib: "Freigegeben", cal: "In Qualitätsprüfung", rech: "Abgelehnt", ret: "Nacharbeit",
         enviar: "SPEICHERN UND SENDEN", sending: "SENDEN...", ready: "Bereit.",
         confirmedMsg: (insp) => "Prüfer bestätigt: " + insp + ". Option wählen.",
         noPedidos: "Noch keine Aufträge gespeichert. Zuerst 'Auftrag anlegen' nutzen.",
         missingAdd: "Bitte Kunde, Auftragsnummer und Priorität ausfüllen.",
-        missingReg: "Bitte Auftrag, Status und eine Stückzahl größer als 0 wählen.",
+        missingReg: "Bitte Auftrag, Zielstatus und eine Stückzahl größer als 0 wählen.",
         cancelMsg: "Senden abgebrochen.",
         sentMsg: (insp, ped, est) => "An Sheet gesendet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline oder blockiert: in Warteschlange (" + n + ").",
@@ -520,6 +532,7 @@
       document.querySelectorAll(".optSelectPrioridad").forEach((e) => (e.textContent = tr.select));
       document.querySelectorAll(".optUrgente").forEach((e) => (e.textContent = tr.urgente));
       document.querySelectorAll(".optModerado").forEach((e) => (e.textContent = tr.moderado));
+      document.querySelectorAll(".optOrigNuevo").forEach((e) => (e.textContent = tr.origNuevo));
       document.querySelectorAll(".optSelectEstatus").forEach((e) => (e.textContent = tr.select));
       document.querySelectorAll(".optProd").forEach((e) => (e.textContent = tr.prod));
       document.querySelectorAll(".optLib").forEach((e) => (e.textContent = tr.lib));
@@ -532,6 +545,7 @@
       document.getElementById("lblCantidadAdd").textContent = tr.cantidadAdd;
       document.getElementById("lblPedidoReg").textContent = tr.pedidoReg;
       document.getElementById("btnQuitarPedido").textContent = tr.removeBtn;
+      document.getElementById("lblOrigenReg").textContent = tr.origen;
       document.getElementById("lblCantidadReg").textContent = tr.cantidadReg;
       document.getElementById("lblEstatusReg").textContent = tr.estatus;
       document.getElementById("btnEnviar").textContent = enviando ? tr.sending : tr.enviar;
@@ -588,12 +602,13 @@
       const pin = document.getElementById("pin").value.trim();
       if (!inspector || PINS[inspector] !== pin || confirmState !== "ok" || !modoActual) { confirmState = "err"; syncConfirmBtn(); feedback("err"); return; }
 
-      let cliente = "", pedido = "", prioridad = "", estatus = "", cantidadNum = 0, existeDuplicado = false;
+      let cliente = "", pedido = "", prioridad = "", origen = "-", estatus = "", cantidadNum = 0, existeDuplicado = false;
       if (modoActual === "add") {
         cliente = document.getElementById("clienteAdd").value;
         pedido = normalizarPedido(document.getElementById("pedidoAdd").value);
         document.getElementById("pedidoAdd").value = pedido;
         prioridad = document.getElementById("prioridadAdd").value;
+        origen = "-";
         estatus = "ALTA";
         const cantRaw = document.getElementById("cantidadAdd").value.trim();
         cantidadNum = cantRaw === "" ? 0 : Number(cantRaw);
@@ -601,6 +616,7 @@
         existeDuplicado = getPedidos().some((p) => normalizarPedido(p.pedido) === pedido);
       } else {
         pedido = document.getElementById("pedidoReg").value;
+        origen = document.getElementById("origenReg").value || "Nuevo";
         const cantRaw = document.getElementById("cantidadReg").value.trim();
         estatus = document.getElementById("estatusReg").value;
         cantidadNum = Number(cantRaw);
@@ -610,7 +626,7 @@
       }
 
       const idLocal = "TX-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
-      borradorEnvio = { idLocal, modo: modoActual, inspector, cliente, pedido, cantidadNum, prioridad, estatus };
+      borradorEnvio = { idLocal, modo: modoActual, inspector, cliente, pedido, origen, cantidadNum, prioridad, estatus };
 
       const prioNorm = prioridad.toLowerCase();
       const chip = document.getElementById("modalPrioChip");
@@ -619,10 +635,12 @@
       chip.className = "prio-chip " + (prioNorm.includes("urg") || prioNorm.includes("dring") ? "urgente" : "moderado");
       box.className = "resumen-box " + (prioNorm.includes("urg") || prioNorm.includes("dring") ? "urgente" : "moderado");
       const estatusResumen = modoActual === "add" ? tr.altaStatus : estatus;
+      const origenRow = modoActual === "reg" ? `<div><strong>${tr.origen}:</strong> ${origen === "Nuevo" ? tr.origNuevo : origen}</div>` : "";
       box.innerHTML =
         `<div><strong>${tr.inspector}:</strong> ${inspector}</div>` +
         `<div><strong>${tr.cliente}:</strong> ${cliente}</div>` +
         `<div><strong>${tr.pedido}:</strong> ${pedido}</div>` +
+        origenRow +
         `<div><strong>${modoActual === "add" ? tr.cantidadAdd : tr.cantidadReg}:</strong> ${cantidadNum}</div>` +
         `<div><strong>${tr.estatus}:</strong> ${estatusResumen}</div>`;
 
@@ -657,6 +675,7 @@
         Cliente: d.cliente,
         Prioridad: d.prioridad,
         Estatus: d.estatus,
+        Origen: d.origen,
         ID_Ronda: d.modo === "add" ? "ALTA" : "R1"
       };
 
@@ -667,7 +686,7 @@
         fechaCorta: ahora.toLocaleDateString([], { day: "2-digit", month: "2-digit" }),
         hora: ahora.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         fechaIso: fila.Fecha, inspector: d.inspector, cliente: d.cliente, pedido: d.pedido,
-        cantidad: d.cantidadNum, prioridad: d.prioridad, estatus: d.estatus, modo: d.modo, estado: "pendiente"
+        origen: d.origen, cantidad: d.cantidadNum, prioridad: d.prioridad, estatus: d.estatus, modo: d.modo, estado: "pendiente"
       });
       guardarHistorial(hist);
 
@@ -683,6 +702,7 @@
         } else {
           document.getElementById("cantidadReg").value = "";
           document.getElementById("estatusReg").value = "";
+          document.getElementById("origenReg").value = "Nuevo";
         }
         feedback("ok"); msg(tr.sentMsg(d.inspector, d.pedido, d.modo === "add" ? tr.altaStatus : d.estatus));
       } catch {
@@ -713,7 +733,8 @@
       const fechaTxt = incluirFecha && it.fechaCorta ? `${it.fechaCorta} ` : "";
       const modoTxt = it.modo === "add" ? "ALTA" : "R1";
       const estTxt = it.modo === "add" ? tr.altaStatus : it.estatus;
-      return `<div class="hist-item"><div class="hist-main"><span class="hist-pedido">${fechaTxt}${it.hora} · ${it.pedido} (${it.cantidad})</span><span class="hist-sub">${it.cliente} · ${estTxt} · ${modoTxt}</span></div><span class="tag ${isOk ? "ok" : "pend"}">${isOk ? tr.syncedTag : tr.pendingTag}</span></div>`;
+      const origTxt = it.modo === "reg" && it.origen && it.origen !== "Nuevo" ? ` (${it.origen} → ${estTxt})` : ` · ${estTxt}`;
+      return `<div class="hist-item"><div class="hist-main"><span class="hist-pedido">${fechaTxt}${it.hora} · ${it.pedido} (${it.cantidad})</span><span class="hist-sub">${it.cliente}${origTxt} · ${modoTxt}</span></div><span class="tag ${isOk ? "ok" : "pend"}">${isOk ? tr.syncedTag : tr.pendingTag}</span></div>`;
     }
 
     function renderHistorial() {
