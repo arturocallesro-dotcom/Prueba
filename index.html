@@ -11,6 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f172a">
 
+  <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="LOGOTUNER.webp">
   <link rel="apple-touch-icon" sizes="180x180" href="LOGOTUNER.webp">
   <link rel="icon" type="image/webp" href="LOGOTUNER.webp">
@@ -19,13 +20,13 @@
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)) 16px;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)) 16px;
       background: #0f172a;
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .box {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
       background: #1e293b;
       border: 1px solid #334155;
@@ -42,31 +43,39 @@
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand img { height: 38px; width: auto; border-radius: 8px; object-fit: contain; }
     .badge { background: #f97316; color: #000; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
-    .top-right { display: flex; align-items: center; gap: 8px; }
+    .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .lang-wrap { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #94a3b8; }
     .lang-select {
-      width: auto; margin: 0; padding: 3px 6px; font-size: 11px;
+      width: auto; margin: 0; padding: 4px 7px; font-size: 11px;
       border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; cursor: pointer;
     }
     .pill { font-size: 12px; color: #22c55e; white-space: nowrap; }
+    .queue-pill {
+      display: none;
+      font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16); border: 1px solid #fbbf24; color: #fbbf24;
+      white-space: nowrap; cursor: pointer;
+    }
+    .queue-pill.visible { display: inline-block; }
     h1 {
       margin: 0 0 12px 0; font-size: 20px; text-align: center;
       text-transform: uppercase; letter-spacing: 0.04em;
     }
     label { display: block; font-size: 13px; color: #cbd5e1; margin-top: 12px; }
     input, select, button {
-      width: 100%; padding: 12px; margin-top: 6px;
+      width: 100%; padding: 13px; margin-top: 6px;
       border-radius: 10px; border: 1px solid #475569; font-size: 15px;
     }
     input, select { background: #0f172a; color: #f8fafc; }
     .btn {
       background: #f97316; color: #000; font-weight: 800;
       border: none; cursor: pointer; text-transform: uppercase; margin-top: 16px;
+      min-height: 48px;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-confirm {
-      display: block; width: auto; min-width: 230px; margin: 12px auto 0 auto;
-      padding: 11px 22px; background: #334155; color: #f8fafc; font-weight: 800;
+      display: block; width: auto; min-width: 240px; margin: 12px auto 0 auto;
+      padding: 12px 22px; background: #334155; color: #f8fafc; font-weight: 800;
       border: none; border-radius: 10px; cursor: pointer; text-align: center;
       text-transform: uppercase; transition: background 0.15s ease, color 0.15s ease;
     }
@@ -74,29 +83,19 @@
     .btn-confirm.err { background: #ef4444; color: #ffffff; }
 
     .modo-box {
-      display: none;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #334155;
+      display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid #334155;
     }
     .modo-box.visible { display: block; }
     .modo-titulo {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-bottom: 8px;
-      font-weight: 800;
-      text-align: center;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      font-size: 13px; color: #cbd5e1; margin-bottom: 8px; font-weight: 800;
+      text-align: center; text-transform: uppercase; letter-spacing: 0.04em;
     }
     .modo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn-modo {
-      margin: 0; padding: 12px 10px; background: #0f172a; color: #e2e8f0;
+      margin: 0; padding: 13px 10px; background: #0f172a; color: #e2e8f0;
       border: 1px solid #475569; font-weight: 800; font-size: 14px; cursor: pointer;
     }
-    .btn-modo.active {
-      background: #f97316; color: #000; border-color: #f97316;
-    }
+    .btn-modo.active { background: #f97316; color: #000; border-color: #f97316; }
 
     .seccion { display: none; margin-top: 6px; }
     .seccion.visible { display: block; }
@@ -104,11 +103,79 @@
       margin-top: 10px; padding: 10px 12px; border-radius: 10px;
       background: #0f172a; border: 1px solid #334155; font-size: 13px; color: #94a3b8;
     }
+    .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+    .chip {
+      margin: 0; padding: 9px 6px; font-size: 13px; font-weight: 800;
+      background: #0f172a; color: #f8fafc; border: 1px solid #475569; cursor: pointer;
+    }
+    .chip:hover { border-color: #f97316; color: #f97316; }
+
     .msg {
-      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      margin-top: 12px; padding: 11px 12px; border-radius: 10px;
       background: #0f172a; border: 1px solid #334155;
       font-size: 13px; color: #fbbf24; white-space: pre-line;
     }
+
+    .panel {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid #334155;
+    }
+    .panel-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .panel-title { font-size: 12px; font-weight: 800; text-transform: uppercase; color: #cbd5e1; letter-spacing: 0.04em; }
+    .turno-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .btn-sec {
+      margin: 0; padding: 10px 8px; font-size: 12px; font-weight: 700;
+      background: #0f172a; color: #e2e8f0; border: 1px solid #475569; cursor: pointer;
+    }
+    .btn-sec.danger { border-color: #7f1d1d; color: #fca5a5; }
+    .hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
+    .hist-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 11px; border-radius: 10px; background: #0f172a; border: 1px solid #334155;
+      font-size: 12px;
+    }
+    .hist-main { display: flex; flex-direction: column; gap: 2px; }
+    .hist-pedido { font-weight: 800; color: #f8fafc; }
+    .hist-sub { color: #94a3b8; }
+    .tag {
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .tag.ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid #22c55e; }
+    .tag.pend { background: rgba(251, 191, 36, 0.16); color: #fbbf24; border: 1px solid #fbbf24; }
+
+    /* Modal comprobante */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 440px; background: #1e293b;
+      border: 1px solid #475569; border-radius: 14px; padding: 18px;
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .modal-title { margin: 0; font-size: 16px; font-weight: 800; text-transform: uppercase; }
+    .prio-chip {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: uppercase;
+    }
+    .prio-chip.urgente { background: #fecaca; color: #7f1d1d; }
+    .prio-chip.moderado { background: #fef08a; color: #713f12; }
+    .resumen-box {
+      background: #0f172a; border: 1px solid #334155; border-left: 4px solid #f97316;
+      border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.55;
+    }
+    .resumen-box.urgente { border-left-color: #ef4444; }
+    .resumen-box.moderado { border-left-color: #eab308; }
+    .warn-dup {
+      display: none; margin-top: 10px; padding: 9px 11px; border-radius: 8px;
+      background: rgba(239, 68, 68, 0.16); border: 1px solid #ef4444; color: #fca5a5; font-size: 12px; font-weight: 700;
+    }
+    .warn-dup.visible { display: block; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .btn-cancel { margin: 0; background: #334155; color: #f8fafc; border: none; font-weight: 800; cursor: pointer; }
+    .btn-ok { margin: 0; background: #22c55e; color: #052e16; border: none; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -119,6 +186,7 @@
         <span class="badge">TÜNKERS</span>
       </div>
       <div class="top-right">
+        <span class="queue-pill" id="queueBadge" onclick="flushCola()">Cola: 0</span>
         <label class="lang-wrap" for="lang">
           <span id="lblLang">Idioma</span>
           <select id="lang" class="lang-select" onchange="setLang(this.value)">
@@ -162,7 +230,7 @@
       </select>
 
       <label id="lblPedidoAdd" for="pedidoAdd">Número de pedido</label>
-      <input id="pedidoAdd" type="text">
+      <input id="pedidoAdd" type="text" onblur="normalizarInputPedido()">
 
       <label id="lblPrioridadAdd" for="prioridadAdd">Prioridad</label>
       <select id="prioridadAdd">
@@ -182,7 +250,7 @@
       </select>
 
       <label id="lblCantidadAdd" for="cantidadAdd">Cantidad de piezas (inicial)</label>
-      <input id="cantidadAdd" type="number" inputmode="numeric" placeholder="0">
+      <input id="cantidadAdd" type="number" inputmode="numeric" min="0" placeholder="0">
     </div>
 
     <!-- FLUJO B: REGISTRAR PIEZAS SOBRE PEDIDO EXISTENTE -->
@@ -195,7 +263,14 @@
       <div id="metaPedido" class="meta-pedido">Cliente: - | Prioridad: -</div>
 
       <label id="lblCantidadReg" for="cantidadReg">Cantidad de piezas a sumar</label>
-      <input id="cantidadReg" type="number" inputmode="numeric">
+      <input id="cantidadReg" type="number" inputmode="numeric" min="1">
+
+      <div class="chips">
+        <button type="button" class="chip" onclick="sumarChip(10)">+10</button>
+        <button type="button" class="chip" onclick="sumarChip(25)">+25</button>
+        <button type="button" class="chip" onclick="sumarChip(50)">+50</button>
+        <button type="button" class="chip" onclick="sumarChip(100)">+100</button>
+      </div>
 
       <label id="lblEstatusReg" for="estatusReg">Estatus</label>
       <select id="estatusReg">
@@ -208,9 +283,38 @@
       </select>
     </div>
 
-    <button type="button" id="btnEnviar" class="btn" onclick="enviar()" style="display:none;">GUARDAR Y ENVIAR</button>
+    <button type="button" id="btnEnviar" class="btn" onclick="abrirComprobante()" style="display:none;">GUARDAR Y ENVIAR</button>
 
     <div id="msg" class="msg">Listo.</div>
+
+    <!-- CIERRE DE TURNO + HISTORIAL -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title" id="lblTurno">Cierre de turno & historial</span>
+      </div>
+      <div class="turno-grid">
+        <button type="button" class="btn-sec" id="btnCsv" onclick="exportar('csv')">Exportar CSV</button>
+        <button type="button" class="btn-sec" id="btnJson" onclick="exportar('json')">Exportar JSON</button>
+        <button type="button" class="btn-sec danger" id="btnSesion" onclick="limpiarSesion()">Limpiar sesión</button>
+      </div>
+      <div class="hist-list" id="histList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL COMPROBANTE -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h2 class="modal-title" id="modalTitle">Comprobante de envío</h2>
+        <span class="prio-chip" id="modalPrioChip">Moderado</span>
+      </div>
+      <div class="resumen-box" id="modalResumen"></div>
+      <div class="warn-dup" id="modalDupWarn"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="btnModalCancel" onclick="cerrarComprobante()">Cancelar</button>
+        <button type="button" class="btn-ok" id="btnModalConfirm" onclick="confirmarEnvioModal()">Confirmar envío</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -218,12 +322,13 @@
     const PINS = { "Arturo Calles": "2612" };
     const KEY = "tunkers_cola_v1";
     const PEDIDOS_KEY = "tunkers_pedidos_v1";
+    const HIST_KEY = "tunkers_historial_v1";
     const LANG_KEY = "tunkers_lang_v1";
 
     const I18N = {
       es: {
         pageTitle: "Control Diario — Tünkers", appTitle: "Control Diario", lang: "Idioma",
-        online: "● En línea", offline: "● Sin red", title: "CONTROL DIARIO",
+        online: "● En línea", offline: "● Sin red", queueLabel: (n) => "Cola: " + n, title: "CONTROL DIARIO",
         inspector: "Inspector", select: "Selecciona...", selectPedido: "Selecciona un pedido...",
         pin: "PIN", confirmBtn: "CONFIRMAR INSPECTOR", confirmedBtn: "INSPECTOR CONFIRMADO", deniedBtn: "ACCESO DENEGADO",
         modo: "¿QUÉ DESEA HACER?", btnAdd: "Añadir pedido", btnReg: "Registrar piezas",
@@ -231,27 +336,25 @@
         cantidadAdd: "Cantidad de piezas (inicial)", cantidadReg: "Cantidad de piezas a sumar",
         prioridad: "Prioridad", urgente: "Urgente", moderado: "Moderado",
         estatus: "Estatus", prod: "En producción", lib: "Liberada", cal: "En calidad", rech: "Rechazada", ret: "En retrabajo",
-        enviar: "GUARDAR Y ENVIAR", ready: "Listo.",
+        enviar: "GUARDAR Y ENVIAR", sending: "ENVIANDO...", ready: "Listo.",
         confirmedMsg: (insp) => "Inspector confirmado: " + insp + ". Elige una opción.",
         noPedidos: "No hay pedidos guardados aún. Usa 'Añadir pedido' primero.",
         missingAdd: "Completa cliente, número de pedido, prioridad y estatus.",
-        missingReg: "Selecciona un pedido, cantidad de piezas y estatus.",
+        missingReg: "Selecciona un pedido, un estatus y una cantidad mayor a 0.",
         cancelMsg: "Envío cancelado.",
         sentMsg: (insp, ped, est) => "Enviado al Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Sin conexión o bloqueado: quedó en pendientes (" + n + ").",
-        confirmDialog: (d) =>
-          "¿Deseas enviar este registro?\n\n" +
-          "Modo: " + (d.modo === "add" ? "Añadir pedido" : "Registrar piezas") + "\n" +
-          "Inspector: " + d.inspector + "\n" +
-          "Cliente: " + d.cliente + "\n" +
-          "Pedido: " + d.pedido + "\n" +
-          "Piezas: " + d.cantidad + "\n" +
-          "Prioridad: " + d.prioridad + "\n" +
-          "Estatus: " + d.estatus
+        syncedMsg: (n) => "Cola sincronizada (" + n + ").",
+        dupWarn: (ped) => "Aviso: el pedido " + ped + " ya existe en el catálogo local. Se actualizará su referencia.",
+        turno: "Cierre de turno & historial", csv: "Exportar CSV", json: "Exportar JSON", clearSession: "Limpiar sesión",
+        sessionCleared: "Sesión limpiada. Catálogo y cola conservados.",
+        noExport: "No hay registros en el historial para exportar.",
+        syncedTag: "Sincronizado", pendingTag: "Pendiente",
+        modalTitle: "Comprobante de envío", cancel: "Cancelar", confirmSend: "Confirmar envío"
       },
       en: {
         pageTitle: "Daily Control — Tünkers", appTitle: "Daily Control", lang: "Language",
-        online: "● Online", offline: "● Offline", title: "DAILY CONTROL",
+        online: "● Online", offline: "● Offline", queueLabel: (n) => "Queue: " + n, title: "DAILY CONTROL",
         inspector: "Inspector", select: "Select...", selectPedido: "Select an order...",
         pin: "PIN", confirmBtn: "CONFIRM INSPECTOR", confirmedBtn: "INSPECTOR CONFIRMED", deniedBtn: "ACCESS DENIED",
         modo: "WHAT WOULD YOU LIKE TO DO?", btnAdd: "Add order", btnReg: "Log parts",
@@ -259,27 +362,25 @@
         cantidadAdd: "Part quantity (initial)", cantidadReg: "Part quantity to add",
         prioridad: "Priority", urgente: "Urgent", moderado: "Moderate",
         estatus: "Status", prod: "In production", lib: "Released", cal: "In quality", rech: "Rejected", ret: "Rework",
-        enviar: "SAVE AND SEND", ready: "Ready.",
+        enviar: "SAVE AND SEND", sending: "SENDING...", ready: "Ready.",
         confirmedMsg: (insp) => "Inspector confirmed: " + insp + ". Choose an option.",
         noPedidos: "No saved orders yet. Use 'Add order' first.",
         missingAdd: "Complete customer, order number, priority, and status.",
-        missingReg: "Select an order, quantity, and status.",
+        missingReg: "Select an order, status, and a quantity greater than 0.",
         cancelMsg: "Submission cancelled.",
         sentMsg: (insp, ped, est) => "Sent to Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline or blocked: saved to queue (" + n + ").",
-        confirmDialog: (d) =>
-          "Send this record?\n\n" +
-          "Mode: " + (d.modo === "add" ? "Add order" : "Log parts") + "\n" +
-          "Inspector: " + d.inspector + "\n" +
-          "Customer: " + d.cliente + "\n" +
-          "Order: " + d.pedido + "\n" +
-          "Quantity: " + d.cantidad + "\n" +
-          "Priority: " + d.prioridad + "\n" +
-          "Status: " + d.estatus
+        syncedMsg: (n) => "Queue synced (" + n + ").",
+        dupWarn: (ped) => "Notice: order " + ped + " already exists in the local catalog. Its reference will be updated.",
+        turno: "Shift close & history", csv: "Export CSV", json: "Export JSON", clearSession: "Clear session",
+        sessionCleared: "Session cleared. Catalog and queue kept.",
+        noExport: "No history records to export.",
+        syncedTag: "Synced", pendingTag: "Pending",
+        modalTitle: "Send receipt", cancel: "Cancel", confirmSend: "Confirm send"
       },
       de: {
         pageTitle: "Tageskontrolle — Tünkers", appTitle: "Tageskontrolle", lang: "Sprache",
-        online: "● Online", offline: "● Offline", title: "TAGESKONTROLLE",
+        online: "● Online", offline: "● Offline", queueLabel: (n) => "Warteschlange: " + n, title: "TAGESKONTROLLE",
         inspector: "Prüfer", select: "Auswählen...", selectPedido: "Auftrag wählen...",
         pin: "PIN", confirmBtn: "PRÜFER BESTÄTIGEN", confirmedBtn: "PRÜFER BESTÄTIGT", deniedBtn: "ZUGRIFF VERWEIGERT",
         modo: "WAS MÖCHTEN SIE TUN?", btnAdd: "Auftrag anlegen", btnReg: "Stücke buchen",
@@ -287,46 +388,64 @@
         cantidadAdd: "Stückzahl (Start)", cantidadReg: "Stückzahl hinzufügen",
         prioridad: "Priorität", urgente: "Dringend", moderado: "Mittel",
         estatus: "Status", prod: "In Produktion", lib: "Freigegeben", cal: "In Qualitätsprüfung", rech: "Abgelehnt", ret: "Nacharbeit",
-        enviar: "SPEICHERN UND SENDEN", ready: "Bereit.",
+        enviar: "SPEICHERN UND SENDEN", sending: "SENDEN...", ready: "Bereit.",
         confirmedMsg: (insp) => "Prüfer bestätigt: " + insp + ". Option wählen.",
         noPedidos: "Noch keine Aufträge gespeichert. Zuerst 'Auftrag anlegen' nutzen.",
         missingAdd: "Bitte Kunde, Auftragsnummer, Priorität und Status ausfüllen.",
-        missingReg: "Bitte Auftrag, Stückzahl und Status wählen.",
+        missingReg: "Bitte Auftrag, Status und eine Stückzahl größer als 0 wählen.",
         cancelMsg: "Senden abgebrochen.",
         sentMsg: (insp, ped, est) => "An Sheet gesendet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline oder blockiert: in Warteschlange (" + n + ").",
-        confirmDialog: (d) =>
-          "Diesen Eintrag senden?\n\n" +
-          "Modus: " + (d.modo === "add" ? "Auftrag anlegen" : "Stücke buchen") + "\n" +
-          "Prüfer: " + d.inspector + "\n" +
-          "Kunde: " + d.cliente + "\n" +
-          "Auftrag: " + d.pedido + "\n" +
-          "Stückzahl: " + d.cantidad + "\n" +
-          "Priorität: " + d.prioridad + "\n" +
-          "Status: " + d.estatus
+        syncedMsg: (n) => "Warteschlange synchronisiert (" + n + ").",
+        dupWarn: (ped) => "Hinweis: Auftrag " + ped + " existiert bereits im lokalen Katalog. Referenz wird aktualisiert.",
+        turno: "Schichtabschluss & Verlauf", csv: "CSV exportieren", json: "JSON exportieren", clearSession: "Sitzung löschen",
+        sessionCleared: "Sitzung gelöscht. Katalog und Warteschlange behalten.",
+        noExport: "Keine Einträge im Verlauf zum Exportieren.",
+        syncedTag: "Synchronisiert", pendingTag: "Ausstehend",
+        modalTitle: "Sendebestätigung", cancel: "Abbrechen", confirmSend: "Senden bestätigen"
       }
     };
 
     let currentLang = "es";
     let confirmState = "idle";
-    let modoActual = null; // "add" | "reg"
+    let modoActual = null;
     let enviando = false;
+    let sincronizando = false;
+    let borradorEnvio = null;
 
     function t() { return I18N[currentLang] || I18N.es; }
     function msg(text) { document.getElementById("msg").textContent = text; }
+    function vibrate(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch {} }
+    function normalizarPedido(str) { return String(str || "").trim().replace(/\s+/g, " ").toUpperCase(); }
+
     function cola() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } }
-    function guardarCola(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); }
+    function guardarCola(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); syncQueueBadge(); renderHistorial(); }
+
+    function historial() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch { return []; } }
+    function guardarHistorial(arr) { localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(0, 50))); renderHistorial(); }
+
+    function syncQueueBadge() {
+      const n = cola().length;
+      const badge = document.getElementById("queueBadge");
+      badge.textContent = t().queueLabel(n);
+      badge.classList.toggle("visible", n > 0);
+    }
 
     function getPedidos() {
       try { return JSON.parse(localStorage.getItem(PEDIDOS_KEY) || "[]"); } catch { return []; }
     }
     function guardarPedidoCatalogo(pedidoObj) {
       const lista = getPedidos();
-      const idx = lista.findIndex((p) => p.pedido.toLowerCase() === pedidoObj.pedido.toLowerCase());
+      const idx = lista.findIndex((p) => normalizarPedido(p.pedido) === normalizarPedido(pedidoObj.pedido));
       if (idx >= 0) lista[idx] = pedidoObj;
       else lista.unshift(pedidoObj);
       localStorage.setItem(PEDIDOS_KEY, JSON.stringify(lista));
       renderPedidosSelect();
+    }
+
+    function normalizarInputPedido() {
+      const el = document.getElementById("pedidoAdd");
+      el.value = normalizarPedido(el.value);
     }
 
     function renderPedidosSelect() {
@@ -353,6 +472,13 @@
       } else {
         meta.textContent = `${t().cliente}: ${found.cliente} | ${t().prioridad}: ${found.prioridad}`;
       }
+    }
+
+    function sumarChip(delta) {
+      const el = document.getElementById("cantidadReg");
+      const actual = Number(el.value || 0);
+      el.value = (Number.isFinite(actual) ? actual : 0) + delta;
+      vibrate(12);
     }
 
     function red() {
@@ -418,10 +544,21 @@
       document.getElementById("lblPedidoReg").textContent = tr.pedidoReg;
       document.getElementById("lblCantidadReg").textContent = tr.cantidadReg;
       document.getElementById("lblEstatusReg").textContent = tr.estatus;
-      document.getElementById("btnEnviar").textContent = tr.enviar;
+      document.getElementById("btnEnviar").textContent = enviando ? tr.sending : tr.enviar;
+
+      document.getElementById("lblTurno").textContent = tr.turno;
+      document.getElementById("btnCsv").textContent = tr.csv;
+      document.getElementById("btnJson").textContent = tr.json;
+      document.getElementById("btnSesion").textContent = tr.clearSession;
+
+      document.getElementById("modalTitle").textContent = tr.modalTitle;
+      document.getElementById("btnModalCancel").textContent = tr.cancel;
+      document.getElementById("btnModalConfirm").textContent = tr.confirmSend;
 
       renderPedidosSelect();
+      renderHistorial();
       syncConfirmBtn();
+      syncQueueBadge();
       red();
     }
 
@@ -435,6 +572,12 @@
       syncConfirmBtn();
     }
 
+    function limpiarSesion() {
+      document.getElementById("pin").value = "";
+      resetConfirmacion();
+      msg(t().sessionCleared);
+    }
+
     function confirmarInspector() {
       const inspector = document.getElementById("inspector").value;
       const pin = document.getElementById("pin").value.trim();
@@ -442,11 +585,13 @@
       if (!inspector || PINS[inspector] !== pin) {
         confirmState = "err";
         syncConfirmBtn();
+        vibrate([40, 40, 40]);
         return;
       }
 
       confirmState = "ok";
       syncConfirmBtn();
+      vibrate(20);
       document.getElementById("modoBox").classList.add("visible");
       msg(t().confirmedMsg(inspector));
     }
@@ -459,25 +604,16 @@
       document.getElementById("secReg").classList.toggle("visible", modo === "reg");
       document.getElementById("btnEnviar").style.display = "block";
 
-      if (modo === "reg") {
+      if (modo === "add") {
+        setTimeout(() => document.getElementById("pedidoAdd").focus(), 50);
+      } else {
         renderPedidosSelect();
+        setTimeout(() => document.getElementById("pedidoReg").focus(), 50);
         if (getPedidos().length === 0) msg(t().noPedidos);
       }
     }
 
-    async function postSheet(fila) {
-      if (!GAS_URL || GAS_URL.includes("TU_URL_DE_APPS_SCRIPT_AQUI")) {
-        throw new Error("NO_URL");
-      }
-      await fetch(GAS_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fila)
-      });
-    }
-
-    async function enviar() {
+    function abrirComprobante() {
       if (enviando) return;
       const tr = t();
 
@@ -494,10 +630,12 @@
       let prioridad = "";
       let estatus = "";
       let cantidadNum = 0;
+      let existeDuplicado = false;
 
       if (modoActual === "add") {
         cliente = document.getElementById("clienteAdd").value;
-        pedido = document.getElementById("pedidoAdd").value.trim();
+        pedido = normalizarPedido(document.getElementById("pedidoAdd").value);
+        document.getElementById("pedidoAdd").value = pedido;
         prioridad = document.getElementById("prioridadAdd").value;
         estatus = document.getElementById("estatusAdd").value;
         const cantRaw = document.getElementById("cantidadAdd").value.trim();
@@ -506,6 +644,7 @@
         if (!cliente || !pedido || !prioridad || !estatus || !Number.isFinite(cantidadNum) || cantidadNum < 0) {
           return msg(tr.missingAdd);
         }
+        existeDuplicado = getPedidos().some((p) => normalizarPedido(p.pedido) === pedido);
       } else {
         pedido = document.getElementById("pedidoReg").value;
         const cantRaw = document.getElementById("cantidadReg").value.trim();
@@ -520,43 +659,114 @@
         prioridad = catalogItem.prioridad;
       }
 
-      const ok = confirm(tr.confirmDialog({
+      const idLocal = "TX-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+      borradorEnvio = {
+        idLocal,
         modo: modoActual,
         inspector,
         cliente,
         pedido,
-        cantidad: cantidadNum,
+        cantidadNum,
         prioridad,
         estatus
-      }));
-      if (!ok) return msg(tr.cancelMsg);
+      };
 
+      const prioNorm = prioridad.toLowerCase();
+      const chip = document.getElementById("modalPrioChip");
+      const box = document.getElementById("modalResumen");
+      chip.textContent = prioridad;
+      chip.className = "prio-chip " + (prioNorm.includes("urg") || prioNorm.includes("dring") ? "urgente" : "moderado");
+      box.className = "resumen-box " + (prioNorm.includes("urg") || prioNorm.includes("dring") ? "urgente" : "moderado");
+
+      box.innerHTML =
+        `<div><strong>${tr.inspector}:</strong> ${inspector}</div>` +
+        `<div><strong>${tr.cliente}:</strong> ${cliente}</div>` +
+        `<div><strong>${tr.pedido}:</strong> ${pedido}</div>` +
+        `<div><strong>${tr.cantidadAdd.split(" (")[0]}:</strong> ${cantidadNum}</div>` +
+        `<div><strong>${tr.estatus}:</strong> ${estatus}</div>`;
+
+      const warn = document.getElementById("modalDupWarn");
+      if (existeDuplicado) {
+        warn.textContent = tr.dupWarn(pedido);
+        warn.classList.add("visible");
+      } else {
+        warn.classList.remove("visible");
+      }
+
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function cerrarComprobante() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      borradorEnvio = null;
+      msg(t().cancelMsg);
+    }
+
+    async function postSheet(fila) {
+      if (!GAS_URL || GAS_URL.includes("TU_URL_DE_APPS_SCRIPT_AQUI")) {
+        throw new Error("NO_URL");
+      }
+      await fetch(GAS_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fila)
+      });
+    }
+
+    async function confirmarEnvioModal() {
+      if (!borradorEnvio || enviando) return;
+      const d = borradorEnvio;
+      document.getElementById("modalBackdrop").classList.remove("open");
+
+      const tr = t();
       const btn = document.getElementById("btnEnviar");
       enviando = true;
       btn.disabled = true;
+      btn.textContent = tr.sending;
 
       const fila = {
+        idLocal: d.idLocal,
         Fecha: new Date().toISOString(),
-        Encargado_Inspeccion: inspector,
-        Cantidad_Piezas: cantidadNum,
-        Numero_Pedido: pedido,
-        Cliente: cliente,
-        ID_Ronda: modoActual === "add" ? "ALTA" : "R1",
-        Prioridad: prioridad,
-        Estatus: estatus
+        Encargado_Inspeccion: d.inspector,
+        Cantidad_Piezas: d.cantidadNum,
+        Numero_Pedido: d.pedido,
+        Cliente: d.cliente,
+        ID_Ronda: d.modo === "add" ? "ALTA" : "R1",
+        Prioridad: d.prioridad,
+        Estatus: d.estatus
       };
 
       const arr = cola();
       arr.push(fila);
       guardarCola(arr);
 
+      const hist = historial();
+      hist.unshift({
+        idLocal: d.idLocal,
+        hora: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        fechaIso: fila.Fecha,
+        inspector: d.inspector,
+        cliente: d.cliente,
+        pedido: d.pedido,
+        cantidad: d.cantidadNum,
+        prioridad: d.prioridad,
+        estatus: d.estatus,
+        modo: d.modo,
+        estado: "pendiente"
+      });
+      guardarHistorial(hist);
+
       try {
         await postSheet(fila);
-        arr.pop();
-        guardarCola(arr);
+        const nuevaCola = cola().filter((x) => x.idLocal !== d.idLocal);
+        guardarCola(nuevaCola);
 
-        if (modoActual === "add") {
-          guardarPedidoCatalogo({ pedido, cliente, prioridad });
+        const nuevoHist = historial().map((h) => (h.idLocal === d.idLocal ? { ...h, estado: "enviado" } : h));
+        guardarHistorial(nuevoHist);
+
+        if (d.modo === "add") {
+          guardarPedidoCatalogo({ pedido: d.pedido, cliente: d.cliente, prioridad: d.prioridad });
           document.getElementById("pedidoAdd").value = "";
           document.getElementById("cantidadAdd").value = "";
           document.getElementById("prioridadAdd").value = "";
@@ -566,21 +776,117 @@
           document.getElementById("estatusReg").value = "";
         }
 
-        msg(tr.sentMsg(inspector, pedido, estatus));
+        vibrate([20, 30, 20]);
+        msg(tr.sentMsg(d.inspector, d.pedido, d.estatus));
       } catch (e) {
-        msg(tr.queuedMsg(arr.length));
+        vibrate(50);
+        msg(tr.queuedMsg(cola().length));
       } finally {
         enviando = false;
+        borradorEnvio = null;
         btn.disabled = false;
+        btn.textContent = tr.enviar;
       }
     }
 
-    window.addEventListener("online", red);
+    async function flushCola() {
+      if (sincronizando || !navigator.onLine) return;
+      const arr = cola();
+      if (!arr.length) return;
+
+      sincronizando = true;
+      const restantes = [];
+      let enviados = 0;
+
+      try {
+        for (const fila of arr) {
+          try {
+            await postSheet(fila);
+            enviados += 1;
+            const h = historial().map((item) => (item.idLocal === fila.idLocal ? { ...item, estado: "enviado" } : item));
+            guardarHistorial(h);
+          } catch {
+            restantes.push(fila);
+          }
+        }
+        guardarCola(restantes);
+        if (enviados > 0 && restantes.length === 0) {
+          msg(t().syncedMsg(enviados));
+        }
+      } finally {
+        sincronizando = false;
+      }
+    }
+
+    function renderHistorial() {
+      const cont = document.getElementById("histList");
+      const items = historial().slice(0, 10);
+      const tr = t();
+      if (!items.length) {
+        cont.innerHTML = `<div class="hist-item"><span class="hist-sub">${tr.noExport}</span></div>`;
+        return;
+      }
+      cont.innerHTML = items.map((it) => {
+        const isOk = it.estado === "enviado";
+        return `
+          <div class="hist-item">
+            <div class="hist-main">
+              <span class="hist-pedido">${it.hora} · ${it.pedido} (${it.cantidad})</span>
+              <span class="hist-sub">${it.cliente} · ${it.estatus}</span>
+            </div>
+            <span class="tag ${isOk ? "ok" : "pend"}">${isOk ? tr.syncedTag : tr.pendingTag}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportar(tipo) {
+      const items = historial();
+      const tr = t();
+      if (!items.length) return msg(tr.noExport);
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      let contenido = "";
+      let mime = "";
+      let ext = "";
+
+      if (tipo === "json") {
+        contenido = JSON.stringify(items, null, 2);
+        mime = "application/json";
+        ext = "json";
+      } else {
+        const cols = ["hora", "fechaIso", "inspector", "modo", "cliente", "pedido", "cantidad", "prioridad", "estatus", "estado"];
+        const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        contenido = [cols.join(","), ...items.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
+        mime = "text/csv;charset=utf-8";
+        ext = "csv";
+      }
+
+      const blob = new Blob([contenido], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tunkers_turno_${stamp}.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    window.addEventListener("online", () => {
+      red();
+      flushCola();
+    });
     window.addEventListener("offline", red);
 
     let savedLang = "es";
     try { savedLang = localStorage.getItem(LANG_KEY) || "es"; } catch {}
     setLang(savedLang);
+    setTimeout(flushCola, 1500);
   </script>
 </body>
 </html>
