@@ -52,7 +52,7 @@
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand img { height: 38px; width: auto; border-radius: 8px; object-fit: contain; }
     .badge { background: #f97316; color: #000; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
-    .top-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .lang-wrap { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #94a3b8; }
     .lang-select {
       width: auto; margin: 0; padding: 4px 7px; font-size: 11px;
@@ -66,6 +66,16 @@
       white-space: nowrap; cursor: pointer;
     }
     .queue-pill.visible { display: inline-block; }
+
+    .btn-burger {
+      width: 40px; height: 36px; margin: 0; padding: 0;
+      display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
+      background: #0f172a; border: 1px solid #475569; border-radius: 8px; cursor: pointer;
+    }
+    .btn-burger span {
+      display: block; width: 18px; height: 2px; background: #f8fafc; border-radius: 2px;
+    }
+
     h1 {
       margin: 0 0 12px 0; font-size: 20px; text-align: center;
       text-transform: uppercase; letter-spacing: 0.04em;
@@ -169,10 +179,42 @@
     .tag.ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid #22c55e; }
     .tag.pend { background: rgba(251, 191, 36, 0.16); color: #fbbf24; border: 1px solid #fbbf24; }
 
+    /* Menú hamburguesa deslizable (no invasivo) */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.62);
+      display: none; justify-content: flex-end; z-index: 60;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: min(92vw, 410px); height: 100%;
+      background: #1e293b; border-left: 1px solid #334155;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)) 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      overflow-y: auto;
+    }
+    .drawer-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-bottom: 10px; border-bottom: 1px solid #334155;
+    }
+    .drawer-title { margin: 0; font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+    .btn-close-drawer {
+      width: auto; margin: 0; padding: 6px 12px;
+      background: #0f172a; color: #f8fafc; border: 1px solid #475569;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .drawer-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .drawer-item-btn {
+      margin: 0; padding: 11px 12px; text-align: left;
+      background: #0f172a; color: #f8fafc; border: 1px solid #f97316;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .drawer-count { font-size: 12px; color: #94a3b8; }
+    .drawer-hist { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; flex: 1; }
+
     /* Modal comprobante */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 70;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
@@ -220,6 +262,9 @@
           </select>
         </label>
         <span class="pill" id="net">● En línea</span>
+        <button type="button" class="btn-burger" id="btnBurger" aria-label="Menú" onclick="abrirMenu()">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </div>
     <h1 id="title">CONTROL DIARIO</h1>
@@ -314,13 +359,29 @@
 
     <div id="msg" class="msg">Listo.</div>
 
-    <!-- HISTORIAL RÁPIDO -->
+    <!-- HISTORIAL RÁPIDO (ÚLTIMOS 5) -->
     <div class="panel">
       <div class="panel-head">
-        <span class="panel-title" id="lblTurno">Historial del turno</span>
+        <span class="panel-title" id="lblTurno">Últimos 5 movimientos</span>
       </div>
       <div class="hist-list" id="histList"></div>
     </div>
+  </div>
+
+  <!-- MENÚ HAMBURGUESA DESLIZABLE -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="cerrarMenuBackdrop(event)">
+    <aside class="drawer-panel" role="dialog" aria-label="Menú">
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="drawerTitle">Menú</h2>
+        <button type="button" class="btn-close-drawer" id="btnCloseDrawer" onclick="cerrarMenu()">Cerrar</button>
+      </div>
+      <div class="drawer-actions">
+        <button type="button" class="drawer-item-btn" id="btnMenuHistorial" onclick="enfocarHistorialCompleto()">Historial completo</button>
+        <button type="button" class="drawer-item-btn" id="btnMenuSync" onclick="flushCola()">Sincronizar pendientes</button>
+      </div>
+      <div class="drawer-count" id="drawerCount">0 registros</div>
+      <div class="drawer-hist" id="drawerHistList"></div>
+    </aside>
   </div>
 
   <!-- MODAL COMPROBANTE -->
@@ -369,9 +430,11 @@
         queuedMsg: (n) => "Sin conexión o bloqueado: quedó en pendientes (" + n + ").",
         syncedMsg: (n) => "Cola sincronizada (" + n + ").",
         dupWarn: (ped) => "Aviso: el pedido " + ped + " ya existe en el catálogo local. Se actualizará su referencia.",
-        turno: "Historial del turno", noHistory: "Sin registros todavía.",
+        turno: "Últimos 5 movimientos", noHistory: "Sin registros todavía.",
         syncedTag: "Sincronizado", pendingTag: "Pendiente",
-        modalTitle: "Comprobante de envío", cancel: "Cancelar", confirmSend: "Confirmar envío"
+        modalTitle: "Comprobante de envío", cancel: "Cancelar", confirmSend: "Confirmar envío",
+        menuTitle: "Menú", closeMenu: "Cerrar", fullHistory: "Historial completo", syncPending: "Sincronizar pendientes",
+        totalRecords: (n) => n + (n === 1 ? " registro enviado/guardado" : " registros enviados/guardados")
       },
       en: {
         pageTitle: "Daily Control — Tünkers", appTitle: "Daily Control", lang: "Language",
@@ -394,9 +457,11 @@
         queuedMsg: (n) => "Offline or blocked: saved to queue (" + n + ").",
         syncedMsg: (n) => "Queue synced (" + n + ").",
         dupWarn: (ped) => "Notice: order " + ped + " already exists in the local catalog. Its reference will be updated.",
-        turno: "Shift history", noHistory: "No records yet.",
+        turno: "Last 5 movements", noHistory: "No records yet.",
         syncedTag: "Synced", pendingTag: "Pending",
-        modalTitle: "Send receipt", cancel: "Cancel", confirmSend: "Confirm send"
+        modalTitle: "Send receipt", cancel: "Cancel", confirmSend: "Confirm send",
+        menuTitle: "Menu", closeMenu: "Close", fullHistory: "Full history", syncPending: "Sync pending",
+        totalRecords: (n) => n + (n === 1 ? " record" : " records")
       },
       de: {
         pageTitle: "Tageskontrolle — Tünkers", appTitle: "Tageskontrolle", lang: "Sprache",
@@ -419,9 +484,11 @@
         queuedMsg: (n) => "Offline oder blockiert: in Warteschlange (" + n + ").",
         syncedMsg: (n) => "Warteschlange synchronisiert (" + n + ").",
         dupWarn: (ped) => "Hinweis: Auftrag " + ped + " existiert bereits im lokalen Katalog. Referenz wird aktualisiert.",
-        turno: "Schichtverlauf", noHistory: "Noch keine Einträge.",
+        turno: "Letzte 5 Buchungen", noHistory: "Noch keine Einträge.",
         syncedTag: "Synchronisiert", pendingTag: "Ausstehend",
-        modalTitle: "Sendebestätigung", cancel: "Abbrechen", confirmSend: "Senden bestätigen"
+        modalTitle: "Sendebestätigung", cancel: "Abbrechen", confirmSend: "Senden bestätigen",
+        menuTitle: "Menü", closeMenu: "Schließen", fullHistory: "Vollständiger Verlauf", syncPending: "Ausstehende senden",
+        totalRecords: (n) => n + (n === 1 ? " Eintrag" : " Einträge")
       }
     };
 
@@ -471,7 +538,24 @@
     function guardarCola(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); syncQueueBadge(); renderHistorial(); }
 
     function historial() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch { return []; } }
-    function guardarHistorial(arr) { localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(0, 50))); renderHistorial(); }
+    function guardarHistorial(arr) { localStorage.setItem(HIST_KEY, JSON.stringify(arr)); renderHistorial(); }
+
+    function abrirMenu() {
+      renderHistorialCompleto();
+      document.getElementById("drawerBackdrop").classList.add("open");
+      feedback("ok");
+    }
+    function cerrarMenu() {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+    function cerrarMenuBackdrop(ev) {
+      if (ev.target && ev.target.id === "drawerBackdrop") cerrarMenu();
+    }
+    function enfocarHistorialCompleto() {
+      renderHistorialCompleto();
+      const list = document.getElementById("drawerHistList");
+      if (list) list.scrollTop = 0;
+    }
 
     function syncQueueBadge() {
       const n = cola().length;
@@ -610,12 +694,17 @@
       document.getElementById("btnEnviar").textContent = enviando ? tr.sending : tr.enviar;
 
       document.getElementById("lblTurno").textContent = tr.turno;
+      document.getElementById("drawerTitle").textContent = tr.menuTitle;
+      document.getElementById("btnCloseDrawer").textContent = tr.closeMenu;
+      document.getElementById("btnMenuHistorial").textContent = tr.fullHistory;
+      document.getElementById("btnMenuSync").textContent = tr.syncPending;
       document.getElementById("modalTitle").textContent = tr.modalTitle;
       document.getElementById("btnModalCancel").textContent = tr.cancel;
       document.getElementById("btnModalConfirm").textContent = tr.confirmSend;
 
       renderPedidosSelect();
       renderHistorial();
+      renderHistorialCompleto();
       syncConfirmBtn();
       syncQueueBadge();
       red();
@@ -781,9 +870,10 @@
       btn.disabled = true;
       btn.textContent = tr.sending;
 
+      const ahora = new Date();
       const fila = {
         idLocal: d.idLocal,
-        Fecha: new Date().toISOString(),
+        Fecha: ahora.toISOString(),
         Encargado_Inspeccion: d.inspector,
         Cantidad_Piezas: d.cantidadNum,
         Numero_Pedido: d.pedido,
@@ -800,7 +890,8 @@
       const hist = historial();
       hist.unshift({
         idLocal: d.idLocal,
-        hora: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        fechaCorta: ahora.toLocaleDateString([], { day: "2-digit", month: "2-digit" }),
+        hora: ahora.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         fechaIso: fila.Fecha,
         inspector: d.inspector,
         cliente: d.cliente,
@@ -875,26 +966,43 @@
       }
     }
 
+    function itemHistHtml(it, incluirFecha) {
+      const tr = t();
+      const isOk = it.estado === "enviado";
+      const fechaTxt = incluirFecha && it.fechaCorta ? `${it.fechaCorta} ` : "";
+      return `
+        <div class="hist-item">
+          <div class="hist-main">
+            <span class="hist-pedido">${fechaTxt}${it.hora} · ${it.pedido} (${it.cantidad})</span>
+            <span class="hist-sub">${it.cliente} · ${it.estatus}</span>
+          </div>
+          <span class="tag ${isOk ? "ok" : "pend"}">${isOk ? tr.syncedTag : tr.pendingTag}</span>
+        </div>
+      `;
+    }
+
     function renderHistorial() {
       const cont = document.getElementById("histList");
-      const items = historial().slice(0, 10);
+      const items = historial().slice(0, 5);
       const tr = t();
       if (!items.length) {
         cont.innerHTML = `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>`;
-        return;
+      } else {
+        cont.innerHTML = items.map((it) => itemHistHtml(it, false)).join("");
       }
-      cont.innerHTML = items.map((it) => {
-        const isOk = it.estado === "enviado";
-        return `
-          <div class="hist-item">
-            <div class="hist-main">
-              <span class="hist-pedido">${it.hora} · ${it.pedido} (${it.cantidad})</span>
-              <span class="hist-sub">${it.cliente} · ${it.estatus}</span>
-            </div>
-            <span class="tag ${isOk ? "ok" : "pend"}">${isOk ? tr.syncedTag : tr.pendingTag}</span>
-          </div>
-        `;
-      }).join("");
+      renderHistorialCompleto();
+    }
+
+    function renderHistorialCompleto() {
+      const items = historial();
+      const tr = t();
+      document.getElementById("drawerCount").textContent = tr.totalRecords(items.length);
+      const cont = document.getElementById("drawerHistList");
+      if (!items.length) {
+        cont.innerHTML = `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>`;
+      } else {
+        cont.innerHTML = items.map((it) => itemHistHtml(it, true)).join("");
+      }
     }
 
     if ("serviceWorker" in navigator) {
