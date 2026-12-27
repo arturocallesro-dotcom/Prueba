@@ -191,7 +191,7 @@
       </select>
 
       <label id="lblPedidoAdd" for="pedidoAdd">Número de pedido</label>
-      <input id="pedidoAdd" type="text" onblur="normalizarInputPedido()">
+      <input id="pedidoAdd" type="text" onblur="normalizarInputPedido()" oninput="validarLimiteLote()">
 
       <label id="lblPrioridadAdd" for="prioridadAdd">Prioridad</label>
       <select id="prioridadAdd">
@@ -217,7 +217,7 @@
       <div id="metaPedido" class="meta-pedido">Cliente: - | Prioridad: -</div>
 
       <label id="lblOrigenReg" for="origenReg">Origen / Mover de</label>
-      <select id="origenReg">
+      <select id="origenReg" onchange="validarLimiteLote()">
         <option value="Nuevo" class="optOrigNuevo">Nuevo / Piso</option>
         <option value="En calidad" class="optCal">En calidad</option>
         <option value="En retrabajo" class="optRet">En retrabajo</option>
@@ -226,7 +226,7 @@
       </select>
 
       <label id="lblCantidadReg" for="cantidadReg">Cantidad de piezas</label>
-      <input id="cantidadReg" type="number" inputmode="numeric" min="1">
+      <input id="cantidadReg" type="number" inputmode="numeric" min="1" oninput="validarLimiteLote()">
 
       <div class="chips">
         <button type="button" class="chip" onclick="sumarChip(10)">+10</button>
@@ -258,6 +258,8 @@
         </select>
       </div>
     </div>
+
+    <div id="loteAlert" class="warn-dup" style="margin-top:10px;"></div>
 
     <button type="button" id="btnEnviar" class="btn" onclick="abrirComprobante()" style="display:none;">GUARDAR Y ENVIAR</button>
 
@@ -306,6 +308,7 @@
     const PINS = { "Arturo Calles": "2612" };
     const KEY = "tunkers_cola_v1";
     const PEDIDOS_KEY = "tunkers_pedidos_v1";
+    const SALDOS_KEY = "tunkers_saldos_v1";
     const HIST_KEY = "tunkers_historial_v1";
     const LANG_KEY = "tunkers_lang_v1";
 
@@ -329,6 +332,9 @@
         missingAdd: "Completa cliente, número de pedido y prioridad.",
         missingReg: "Selecciona un pedido, un estatus destino y una cantidad mayor a 0.",
         missingMotivo: "Selecciona el motivo de rechazo o retrabajo.",
+        loteCompleto: (ped, disp) => "LOTE COMPLETO — " + ped + " (disponible en origen: " + disp + ").",
+        loteExcedido: (ped, cant, disp) => "LOTE COMPLETO — " + ped + ": intentas mover " + cant + ", pero solo hay " + disp + " disponibles.",
+        pedidoYaExiste: (ped) => "LOTE COMPLETO / YA EXISTE — El pedido " + ped + " ya está dado de alta.",
         cancelMsg: "Envío cancelado.",
         sentMsg: (insp, ped, est) => "Enviado al Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Sin conexión o bloqueado: quedó en pendientes (" + n + ").",
@@ -359,6 +365,9 @@
         missingAdd: "Complete customer, order number, and priority.",
         missingReg: "Select an order, target status, and a quantity greater than 0.",
         missingMotivo: "Select the rejection or rework reason.",
+        loteCompleto: (ped, disp) => "LOT COMPLETE — " + ped + " (available in source: " + disp + ").",
+        loteExcedido: (ped, cant, disp) => "LOT COMPLETE — " + ped + ": trying to move " + cant + ", only " + disp + " available.",
+        pedidoYaExiste: (ped) => "LOT COMPLETE / EXISTS — Order " + ped + " is already registered.",
         cancelMsg: "Submission cancelled.",
         sentMsg: (insp, ped, est) => "Sent to Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline or blocked: saved to queue (" + n + ").",
@@ -389,6 +398,9 @@
         missingAdd: "Bitte Kunde, Auftragsnummer und Priorität ausfüllen.",
         missingReg: "Bitte Auftrag, Zielstatus und eine Stückzahl größer als 0 wählen.",
         missingMotivo: "Bitte den Grund für Ablehnung oder Nacharbeit wählen.",
+        loteCompleto: (ped, disp) => "CHARGE VOLLSTÄNDIG — " + ped + " (verfügbar in Quelle: " + disp + ").",
+        loteExcedido: (ped, cant, disp) => "CHARGE VOLLSTÄNDIG — " + ped + ": Sie wollen " + cant + " buchen, verfügbar: " + disp + ".",
+        pedidoYaExiste: (ped) => "CHARGE VOLLSTÄNDIG / VORHANDEN — Auftrag " + ped + " ist bereits angelegt.",
         cancelMsg: "Senden abgebrochen.",
         sentMsg: (insp, ped, est) => "An Sheet gesendet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline oder blockiert: in Warteschlange (" + n + ").",
@@ -443,6 +455,89 @@
     function historial() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch { return []; } }
     function guardarHistorial(arr) { localStorage.setItem(HIST_KEY, JSON.stringify(arr)); renderHistorial(); }
 
+    function getSaldos() { try { return JSON.parse(localStorage.getItem(SALDOS_KEY) || "{}"); } catch { return {}; } }
+    function setSaldos(obj) { localStorage.setItem(SALDOS_KEY, JSON.stringify(obj)); }
+
+    function asegurarSaldoPedido(pedido, meta) {
+      const saldos = getSaldos();
+      if (!saldos[pedido]) {
+        saldos[pedido] = {
+          meta: Number(meta || 0) || 0,
+          "Nuevo": Number(meta || 0) || 0,
+          "En producción": 0,
+          "En calidad": 0,
+          "Liberada": 0,
+          "Rechazada": 0,
+          "En retrabajo": 0
+        };
+      } else if (meta > 0 && saldos[pedido].meta === 0) {
+        saldos[pedido].meta = meta;
+        saldos[pedido]["Nuevo"] = meta;
+      }
+      setSaldos(saldos);
+    }
+
+    function aplicarSaldoMovimiento(pedido, origen, estatus, cant) {
+      const saldos = getSaldos();
+      const s = saldos[pedido];
+      if (!s) return;
+      const origKey = origen === "Nuevo" ? "Nuevo" : origen;
+      if (s[origKey] !== undefined) s[origKey] = Math.max(0, (s[origKey] || 0) - cant);
+      if (s[estatus] !== undefined) s[estatus] = (s[estatus] || 0) + cant;
+      setSaldos(saldos);
+    }
+
+    function validarLimiteLote() {
+      const tr = t();
+      const alertEl = document.getElementById("loteAlert");
+      const btnEnviar = document.getElementById("btnEnviar");
+
+      alertEl.classList.remove("visible");
+      alertEl.textContent = "";
+      btnEnviar.disabled = false;
+
+      if (modoActual === "add") {
+        const pedido = normalizarPedido(document.getElementById("pedidoAdd").value);
+        if (pedido && getPedidos().some((p) => normalizarPedido(p.pedido) === pedido)) {
+          alertEl.textContent = tr.pedidoYaExiste(pedido);
+          alertEl.classList.add("visible");
+          btnEnviar.disabled = true;
+          return false;
+        }
+        return true;
+      }
+
+      if (modoActual === "reg") {
+        const pedido = document.getElementById("pedidoReg").value;
+        const origen = document.getElementById("origenReg").value || "Nuevo";
+        const cant = Number(document.getElementById("cantidadReg").value || 0);
+        if (!pedido) return true;
+
+        const saldos = getSaldos();
+        const s = saldos[pedido];
+        if (!s) return true;
+
+        const meta = Number(s.meta || 0) || 0;
+        const disp = Number(s[origen] ?? 0) || 0;
+        const liberado = Number(s["Liberada"] ?? 0) || 0;
+
+        if (meta > 0 && liberado >= meta) {
+          alertEl.textContent = tr.loteCompleto(pedido, 0);
+          alertEl.classList.add("visible");
+          btnEnviar.disabled = true;
+          return false;
+        }
+
+        if (cant > 0 && cant > disp) {
+          alertEl.textContent = tr.loteExcedido(pedido, cant, disp);
+          alertEl.classList.add("visible");
+          btnEnviar.disabled = true;
+          return false;
+        }
+      }
+      return true;
+    }
+
     function abrirMenu() { renderHistorialCompleto(); document.getElementById("drawerBackdrop").classList.add("open"); feedback("ok"); }
     function cerrarMenu() { document.getElementById("drawerBackdrop").classList.remove("open"); }
     function cerrarMenuBackdrop(ev) { if (ev.target && ev.target.id === "drawerBackdrop") cerrarMenu(); }
@@ -469,8 +564,12 @@
       const pedido = sel.value;
       if (!pedido) return;
       localStorage.setItem(PEDIDOS_KEY, JSON.stringify(getPedidos().filter((p) => p.pedido !== pedido)));
+      const saldos = getSaldos();
+      delete saldos[pedido];
+      setSaldos(saldos);
       sel.value = "";
       renderPedidosSelect();
+      validarLimiteLote();
       feedback("ok");
       msg(t().removedMsg(pedido));
     }
@@ -478,6 +577,7 @@
     function normalizarInputPedido() {
       const el = document.getElementById("pedidoAdd");
       el.value = normalizarPedido(el.value);
+      validarLimiteLote();
     }
 
     function renderPedidosSelect() {
@@ -500,9 +600,12 @@
       document.getElementById("btnQuitarPedido").disabled = !pedido;
       const found = getPedidos().find((p) => p.pedido === pedido);
       const meta = document.getElementById("metaPedido");
+      const s = getSaldos()[pedido];
+      const dispTxt = s ? ` | Disp. piso: ${s["Nuevo"] ?? 0} | Lib: ${s["Liberada"] ?? 0}/${s.meta ?? 0}` : "";
       meta.textContent = !found
         ? `${t().cliente}: - | ${t().prioridad}: -`
-        : `${t().cliente}: ${found.cliente} | ${t().prioridad}: ${found.prioridad}`;
+        : `${t().cliente}: ${found.cliente} | ${t().prioridad}: ${found.prioridad}${dispTxt}`;
+      validarLimiteLote();
     }
 
     function onEstatusRegChange() {
@@ -511,12 +614,14 @@
       const necesitaMotivo = est === "Rechazada" || est === "En retrabajo";
       wrap.style.display = necesitaMotivo ? "block" : "none";
       if (!necesitaMotivo) document.getElementById("motivoReg").value = "";
+      validarLimiteLote();
     }
 
     function sumarChip(delta) {
       const el = document.getElementById("cantidadReg");
       const actual = Number(el.value || 0);
       el.value = (Number.isFinite(actual) ? actual : 0) + delta;
+      validarLimiteLote();
       feedback("ok");
     }
 
@@ -592,6 +697,7 @@
       renderHistorialCompleto();
       syncConfirmBtn();
       syncQueueBadge();
+      validarLimiteLote();
       red();
     }
 
@@ -600,6 +706,7 @@
       document.getElementById("modoBox").classList.remove("visible");
       document.getElementById("secAdd").classList.remove("visible");
       document.getElementById("secReg").classList.remove("visible");
+      document.getElementById("loteAlert").classList.remove("visible");
       document.getElementById("btnEnviar").style.display = "none";
       syncConfirmBtn();
     }
@@ -628,10 +735,12 @@
         setTimeout(() => document.getElementById("pedidoReg").focus(), 50);
         if (!getPedidos().length) msg(t().noPedidos);
       }
+      validarLimiteLote();
     }
 
     function abrirComprobante() {
       if (enviando) return;
+      if (!validarLimiteLote()) { feedback("err"); return; }
       const tr = t();
       const inspector = document.getElementById("inspector").value;
       const pin = document.getElementById("pin").value.trim();
@@ -738,21 +847,25 @@
         guardarHistorial(historial().map((h) => (h.idLocal === d.idLocal ? { ...h, estado: "enviado" } : h)));
         if (d.modo === "add") {
           guardarPedidoCatalogo({ pedido: d.pedido, cliente: d.cliente, prioridad: d.prioridad });
+          asegurarSaldoPedido(d.pedido, d.cantidadNum);
           document.getElementById("pedidoAdd").value = "";
           document.getElementById("cantidadAdd").value = "";
           document.getElementById("prioridadAdd").value = "";
         } else {
+          aplicarSaldoMovimiento(d.pedido, d.origen, d.estatus, d.cantidadNum);
           document.getElementById("cantidadReg").value = "";
           document.getElementById("estatusReg").value = "";
           document.getElementById("origenReg").value = "Nuevo";
           document.getElementById("motivoReg").value = "";
           onEstatusRegChange();
+          onPedidoRegChange();
         }
         feedback("ok"); msg(tr.sentMsg(d.inspector, d.pedido, d.modo === "add" ? tr.altaStatus : d.estatus));
       } catch {
         feedback("err"); msg(tr.queuedMsg(cola().length));
       } finally {
         enviando = false; borradorEnvio = null; btn.disabled = false; btn.textContent = tr.enviar;
+        validarLimiteLote();
       }
     }
 
