@@ -4,18 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Control Diario — Tünkers</title>
-
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Control Diario">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f172a">
-
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="LOGOTUNER.webp">
   <link rel="apple-touch-icon" sizes="180x180" href="LOGOTUNER.webp">
   <link rel="icon" type="image/webp" href="LOGOTUNER.webp">
-
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -160,19 +157,15 @@
       </div>
     </div>
     <h1 id="title">CONTROL DIARIO</h1>
-
     <label id="lblInspector" for="inspector">Inspector</label>
     <select id="inspector" onchange="resetConfirmacion()">
       <option value="" id="optSelectInspector">Selecciona...</option>
       <option value="Arturo Calles">Arturo Calles</option>
       <option value="Wendy García">Wendy García</option>
     </select>
-
     <label id="lblPin" for="pin">PIN</label>
     <input id="pin" type="password" inputmode="numeric" maxlength="4" oninput="resetConfirmacion()">
-
     <button type="button" id="btnConfirmar" class="btn-confirm" onclick="confirmarInspector()">CONFIRMAR INSPECTOR</button>
-
     <div id="modoBox" class="modo-box">
       <div class="modo-titulo" id="lblModo">¿QUÉ DESEA HACER?</div>
       <div class="modo-grid">
@@ -180,7 +173,7 @@
         <button type="button" id="btnRegPiezas" class="btn-modo" onclick="seleccionarModo('reg')">Registrar piezas</button>
       </div>
     </div>
-
+    <!-- FLUJO A: AÑADIR PEDIDO -->
     <div id="secAdd" class="seccion">
       <label id="lblClienteAdd" for="clienteAdd">Cliente</label>
       <select id="clienteAdd" onchange="validarLimiteLote()">
@@ -189,21 +182,18 @@
         <option value="Prodismo">Prodismo</option>
         <option value="Tünkers Alemania" class="optTunkersDe">Tünkers Alemania</option>
       </select>
-
       <label id="lblPedidoAdd" for="pedidoAdd">Número de pedido</label>
       <input id="pedidoAdd" type="text" onblur="normalizarInputPedido()" oninput="validarLimiteLote()">
-
       <label id="lblPrioridadAdd" for="prioridadAdd">Prioridad</label>
       <select id="prioridadAdd">
         <option value="" class="optSelectPrioridad">Selecciona...</option>
         <option value="Urgente" class="optUrgente">Urgente</option>
         <option value="Moderado" class="optModerado">Moderado</option>
       </select>
-
       <label id="lblCantidadAdd" for="cantidadAdd">Cantidad requerida</label>
       <input id="cantidadAdd" type="number" inputmode="numeric" min="0" placeholder="0">
     </div>
-
+    <!-- FLUJO B: REGISTRAR PIEZAS -->
     <div id="secReg" class="seccion">
       <label id="lblPedidoReg" for="pedidoReg">Pedido registrado</label>
       <div class="pedido-row">
@@ -212,9 +202,7 @@
         </select>
         <button type="button" class="btn-quitar" id="btnQuitarPedido" onclick="quitarPedidoCatalogo()" disabled>Quitar</button>
       </div>
-
       <div id="metaPedido" class="meta-pedido">Cliente: - | Prioridad: -</div>
-
       <label id="lblOrigenReg" for="origenReg">Origen / Mover de</label>
       <select id="origenReg" onchange="validarLimiteLote()">
         <option value="Nuevo" class="optOrigNuevo">Nuevo / Piso</option>
@@ -223,17 +211,14 @@
         <option value="Rechazada" class="optRech">Rechazada</option>
         <option value="En producción" class="optProd">En producción</option>
       </select>
-
       <label id="lblCantidadReg" for="cantidadReg">Cantidad de piezas</label>
       <input id="cantidadReg" type="number" inputmode="numeric" min="1" oninput="validarLimiteLote()">
-
       <div class="chips">
         <button type="button" class="chip" onclick="sumarChip(10)">+10</button>
         <button type="button" class="chip" onclick="sumarChip(25)">+25</button>
         <button type="button" class="chip" onclick="sumarChip(50)">+50</button>
         <button type="button" class="chip" onclick="sumarChip(100)">+100</button>
       </div>
-
       <label id="lblEstatusReg" for="estatusReg">Estatus destino</label>
       <select id="estatusReg" onchange="onEstatusRegChange()">
         <option value="" class="optSelectEstatus">Selecciona...</option>
@@ -243,7 +228,6 @@
         <option value="Rechazada" class="optRech">Rechazada</option>
         <option value="En retrabajo" class="optRet">En retrabajo</option>
       </select>
-
       <div id="motivoWrap" style="display:none;">
         <label id="lblMotivoReg" for="motivoReg">Motivo de rechazo / retrabajo</label>
         <select id="motivoReg">
@@ -257,11 +241,9 @@
         </select>
       </div>
     </div>
-
     <div id="loteAlert" class="warn-dup" style="margin-top:10px;"></div>
     <button type="button" id="btnEnviar" class="btn" onclick="abrirComprobante()" style="display:none;">GUARDAR Y ENVIAR</button>
     <div id="msg" class="msg">Listo.</div>
-
     <div class="panel">
       <div class="panel-head">
         <span class="panel-title" id="lblTurno">Últimos 5 movimientos</span>
@@ -269,7 +251,6 @@
       <div class="hist-list" id="histList"></div>
     </div>
   </div>
-
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="cerrarMenuBackdrop(event)">
     <aside class="drawer-panel" role="dialog" aria-label="Menú">
       <div class="drawer-head">
@@ -284,7 +265,6 @@
       <div class="drawer-hist" id="drawerHistList"></div>
     </aside>
   </div>
-
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-top">
@@ -299,7 +279,6 @@
       </div>
     </div>
   </div>
-
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbwU_HS8j8zEkKbf1eIqt6GiYyIJueOqnfAFlxlwLfb0r6p-7HWmwfy8E96eCvMVTV668w/exec";
     const PINS = { "Arturo Calles": "2612", "Wendy García": "1234" };
@@ -309,7 +288,6 @@
     const HIST_KEY = "tunkers_historial_v1";
     const LANG_KEY = "tunkers_lang_v1";
     const SYNC_MS = 60000;
-
     const I18N = {
       es: {
         pageTitle: "Control Diario — Tünkers", appTitle: "Control Diario", lang: "Idioma",
@@ -336,6 +314,7 @@
         sentMsg: (insp, ped, est) => "Enviado al Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Sin conexión o bloqueado: quedó en pendientes (" + n + ").",
         syncedMsg: (n) => "Cola sincronizada (" + n + ").",
+        dupWarn: (ped) => "Aviso: el pedido " + ped + " ya existe en el catálogo local. Se actualizará su referencia.",
         turno: "Últimos 5 movimientos", noHistory: "Sin registros todavía.",
         syncedTag: "Sincronizado", pendingTag: "Pendiente",
         modalTitle: "Comprobante de envío", cancel: "Cancelar", confirmSend: "Confirmar envío",
@@ -367,6 +346,7 @@
         sentMsg: (insp, ped, est) => "Sent to Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline or blocked: saved to queue (" + n + ").",
         syncedMsg: (n) => "Queue synced (" + n + ").",
+        dupWarn: (ped) => "Notice: order " + ped + " already exists in the local catalog. Its reference will be updated.",
         turno: "Last 5 movements", noHistory: "No records yet.",
         syncedTag: "Synced", pendingTag: "Pending",
         modalTitle: "Send receipt", cancel: "Cancel", confirmSend: "Confirm send",
@@ -398,6 +378,7 @@
         sentMsg: (insp, ped, est) => "An Sheet gesendet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline oder blockiert: in Warteschlange (" + n + ").",
         syncedMsg: (n) => "Warteschlange synchronisiert (" + n + ").",
+        dupWarn: (ped) => "Hinweis: Auftrag " + ped + " existiert bereits im lokalen Katalog. Referenz wird aktualisiert.",
         turno: "Letzte 5 Buchungen", noHistory: "Noch keine Einträge.",
         syncedTag: "Synchronisiert", pendingTag: "Ausstehend",
         modalTitle: "Sendebestätigung", cancel: "Abbrechen", confirmSend: "Senden bestätigen",
@@ -405,7 +386,6 @@
         totalRecords: (n) => n + (n === 1 ? " Eintrag" : " Einträge")
       }
     };
-
     let currentLang = "es";
     let confirmState = "idle";
     let modoActual = null;
@@ -413,11 +393,9 @@
     let sincronizando = false;
     let syncBusy = false;
     let borradorEnvio = null;
-
     function t() { return I18N[currentLang] || I18N.es; }
     function msg(text) { document.getElementById("msg").textContent = text; }
     function normalizarPedido(str) { return String(str || "").trim().replace(/\s+/g, " ").toUpperCase(); }
-
     function feedback(tipo) {
       try { if (navigator.vibrate) navigator.vibrate(tipo === "ok" ? [25, 35, 25] : [60, 40, 60]); } catch {}
       const box = document.getElementById("mainBox");
@@ -442,16 +420,12 @@
         }
       } catch {}
     }
-
     function cola() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } }
     function guardarCola(arr) { localStorage.setItem(KEY, JSON.stringify(arr)); syncQueueBadge(); renderHistorial(); }
     function historial() { try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch { return []; } }
     function guardarHistorial(arr) { localStorage.setItem(HIST_KEY, JSON.stringify(arr)); renderHistorial(); }
     function getSaldos() { try { return JSON.parse(localStorage.getItem(SALDOS_KEY) || "{}"); } catch { return {}; } }
     function setSaldos(obj) { localStorage.setItem(SALDOS_KEY, JSON.stringify(obj)); }
-    function getPedidos() { try { return JSON.parse(localStorage.getItem(PEDIDOS_KEY) || "[]"); } catch { return []; } }
-    function setPedidos(arr) { localStorage.setItem(PEDIDOS_KEY, JSON.stringify(arr)); }
-
     function asegurarSaldoPedido(pedido, meta) {
       const saldos = getSaldos();
       if (!saldos[pedido]) {
@@ -466,16 +440,15 @@
       }
       setSaldos(saldos);
     }
-
     function aplicarSaldoMovimiento(pedido, origen, estatus, cant) {
       const saldos = getSaldos();
       const s = saldos[pedido];
       if (!s) return;
-      if (s[origen] !== undefined) s[origen] = Math.max(0, (s[origen] || 0) - cant);
+      const origKey = origen === "Nuevo" ? "Nuevo" : origen;
+      if (s[origKey] !== undefined) s[origKey] = Math.max(0, (s[origKey] || 0) - cant);
       if (s[estatus] !== undefined) s[estatus] = (s[estatus] || 0) + cant;
       setSaldos(saldos);
     }
-
     function syncClientesSelect(clientes) {
       const sel = document.getElementById("clienteAdd");
       if (!sel || !Array.isArray(clientes)) return;
@@ -492,40 +465,6 @@
       });
       if (actual) sel.value = actual;
     }
-
-    function aplicarDatosRemotos(data) {
-      if (!data || !Array.isArray(data.pedidos)) return;
-      const selPrevio = document.getElementById("pedidoReg").value;
-      const catalogo = data.pedidos.map((p) => ({
-        pedido: normalizarPedido(p.pedido),
-        cliente: String(p.cliente || "Sin cliente").trim(),
-        prioridad: p.prioRank === 0 ? "Urgente" : "Moderado",
-        cantidad: Number(p.total || 0) || 0
-      })).filter((p) => p.pedido);
-      setPedidos(catalogo);
-
-      const saldos = {};
-      data.pedidos.forEach((p) => {
-        const ped = normalizarPedido(p.pedido);
-        if (!ped) return;
-        const total = Number(p.total || 0) || 0;
-        const lib = Number(p.liberada || 0) || 0;
-        const cal = Number(p.calidad || 0) || 0;
-        const prod = Number(p.produccion || 0) || 0;
-        const rech = Number(p.rechazada || 0) || 0;
-        const ret = Number(p.retrabajo || 0) || 0;
-        saldos[ped] = {
-          meta: total,
-          "Nuevo": Math.max(0, total - (lib + cal + prod + rech + ret)),
-          "En producción": prod, "En calidad": cal, "Liberada": lib, "Rechazada": rech, "En retrabajo": ret
-        };
-      });
-      setSaldos(saldos);
-      syncClientesSelect(data.clientes || []);
-      renderCatalogoPedidos(selPrevio);
-      validarLimiteLote();
-    }
-
     async function syncRemoto(forzar = false) {
       if (syncBusy || !GAS_URL) return;
       if (!navigator.onLine && !forzar) return;
@@ -533,10 +472,40 @@
       try {
         const res = await fetch(`${GAS_URL}?action=sync&_=${Date.now()}`, { method: "GET", cache: "no-store" });
         const data = await res.json();
-        if (data && data.ok) aplicarDatosRemotos(data);
+        if (!data || !data.ok || !Array.isArray(data.pedidos)) return;
+        const selPrevio = document.getElementById("pedidoReg").value;
+        const catalogo = data.pedidos.map((p) => ({
+          pedido: normalizarPedido(p.pedido),
+          cliente: String(p.cliente || "Sin cliente").trim(),
+          prioridad: p.prioRank === 0 ? "Urgente" : "Moderado"
+        })).filter((p) => p.pedido);
+        localStorage.setItem(PEDIDOS_KEY, JSON.stringify(catalogo));
+        const saldos = {};
+        data.pedidos.forEach((p) => {
+          const ped = normalizarPedido(p.pedido);
+          if (!ped) return;
+          const total = Number(p.total || 0) || 0;
+          const lib = Number(p.liberada || 0) || 0;
+          const cal = Number(p.calidad || 0) || 0;
+          const prod = Number(p.produccion || 0) || 0;
+          const rech = Number(p.rechazada || 0) || 0;
+          const ret = Number(p.retrabajo || 0) || 0;
+          saldos[ped] = {
+            meta: total,
+            "Nuevo": Math.max(0, total - (lib + cal + prod + rech + ret)),
+            "En producción": prod, "En calidad": cal, "Liberada": lib, "Rechazada": rech, "En retrabajo": ret
+          };
+        });
+        setSaldos(saldos);
+        syncClientesSelect(data.clientes || []);
+        renderPedidosSelect();
+        if (selPrevio && catalogo.some((p) => p.pedido === selPrevio)) {
+          document.getElementById("pedidoReg").value = selPrevio;
+          onPedidoRegChange();
+        }
+        validarLimiteLote();
       } catch {} finally { syncBusy = false; }
     }
-
     function validarLimiteLote() {
       const tr = t();
       const alertEl = document.getElementById("loteAlert");
@@ -544,7 +513,6 @@
       alertEl.classList.remove("visible");
       alertEl.textContent = "";
       btnEnviar.disabled = false;
-
       if (modoActual === "add") {
         const pedido = normalizarPedido(document.getElementById("pedidoAdd").value);
         const cliente = document.getElementById("clienteAdd").value || "CLIENTE";
@@ -556,7 +524,6 @@
         }
         return true;
       }
-
       if (modoActual === "reg") {
         const pedido = document.getElementById("pedidoReg").value;
         const origen = document.getElementById("origenReg").value || "Nuevo";
@@ -578,317 +545,137 @@
       }
       return true;
     }
-
     function abrirMenu() { renderHistorialCompleto(); document.getElementById("drawerBackdrop").classList.add("open"); feedback("ok"); }
     function cerrarMenu() { document.getElementById("drawerBackdrop").classList.remove("open"); }
     function cerrarMenuBackdrop(ev) { if (ev.target && ev.target.id === "drawerBackdrop") cerrarMenu(); }
-    function enfocarHistorialCompleto() {
-      renderHistorialCompleto();
-      const list = document.getElementById("drawerHistList");
-      if (list) list.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    function enfocarHistorialCompleto() { renderHistorialCompleto(); document.getElementById("drawerHistList").scrollTop = 0; }
+    function syncQueueBadge() {
+      const n = cola().length;
+      const badge = document.getElementById("queueBadge");
+      badge.textContent = t().queueLabel(n);
+      badge.classList.toggle("visible", n > 0);
     }
-
-    function renderCatalogoPedidos(selectedValue) {
-      const tr = t();
-      const sel = document.getElementById("pedidoReg");
-      const btnQuitar = document.getElementById("btnQuitarPedido");
+    function getPedidos() { try { return JSON.parse(localStorage.getItem(PEDIDOS_KEY) || "[]"); } catch { return []; } }
+    function guardarPedidoCatalogo(pedidoObj) {
       const lista = getPedidos();
-      sel.innerHTML = "";
-      const opt0 = document.createElement("option");
-      opt0.value = "";
-      opt0.textContent = tr.selectPedido;
-      sel.appendChild(opt0);
-
+      const idx = lista.findIndex((p) => normalizarPedido(p.pedido) === normalizarPedido(pedidoObj.pedido));
+      if (idx >= 0) lista[idx] = pedidoObj;
+      else lista.unshift(pedidoObj);
+      localStorage.setItem(PEDIDOS_KEY, JSON.stringify(lista));
+      renderPedidosSelect();
+    }
+    function quitarPedidoCatalogo() {
+      const sel = document.getElementById("pedidoReg");
+      const pedido = sel.value;
+      if (!pedido) return;
+      localStorage.setItem(PEDIDOS_KEY, JSON.stringify(getPedidos().filter((p) => p.pedido !== pedido)));
+      const saldos = getSaldos();
+      delete saldos[pedido];
+      setSaldos(saldos);
+      sel.value = "";
+      renderPedidosSelect();
+      validarLimiteLote();
+      feedback("ok");
+      msg(t().removedMsg(pedido));
+    }
+    function normalizarInputPedido() {
+      const el = document.getElementById("pedidoAdd");
+      el.value = normalizarPedido(el.value);
+      validarLimiteLote();
+    }
+    function renderPedidosSelect() {
+      const sel = document.getElementById("pedidoReg");
+      const actual = sel.value;
+      const lista = getPedidos();
+      sel.innerHTML = `<option value="">${t().selectPedido}</option>`;
       lista.forEach((p) => {
         const opt = document.createElement("option");
         opt.value = p.pedido;
         opt.textContent = `${p.pedido} — ${p.cliente}`;
         sel.appendChild(opt);
       });
-      sel.value = (selectedValue && lista.some((p) => p.pedido === selectedValue)) ? selectedValue : "";
-      btnQuitar.disabled = !sel.value;
+      if (actual && lista.some((p) => p.pedido === actual)) sel.value = actual;
       onPedidoRegChange();
     }
-
     function onPedidoRegChange() {
       const pedido = document.getElementById("pedidoReg").value;
-      const btnQuitar = document.getElementById("btnQuitarPedido");
-      const metaBox = document.getElementById("metaPedido");
-      btnQuitar.disabled = !pedido;
-      if (!pedido) { metaBox.textContent = "Cliente: - | Prioridad: -"; validarLimiteLote(); return; }
-      const item = getPedidos().find((p) => p.pedido === pedido);
+      document.getElementById("btnQuitarPedido").disabled = !pedido;
+      const found = getPedidos().find((p) => p.pedido === pedido);
+      const meta = document.getElementById("metaPedido");
       const s = getSaldos()[pedido];
-      const saldoTxt = s ? ` | Meta: ${s.meta} | Lib: ${s["Liberada"]} | Disp: ${s[document.getElementById("origenReg").value] ?? 0}` : "";
-      metaBox.textContent = item ? `Cliente: ${item.cliente} | Prioridad: ${item.prioridad}${saldoTxt}` : "Cliente: - | Prioridad: -";
+      const dispTxt = s ? ` | Disp. piso: ${s["Nuevo"] ?? 0} | Lib: ${s["Liberada"] ?? 0}/${s.meta ?? 0}` : "";
+      meta.textContent = !found
+        ? `${t().cliente}: - | ${t().prioridad}: -`
+        : `${t().cliente}: ${found.cliente} | ${t().prioridad}: ${found.prioridad}${dispTxt}`;
       validarLimiteLote();
     }
-
-    function quitarPedidoCatalogo() {
-      const pedido = document.getElementById("pedidoReg").value;
-      if (!pedido) return;
-      setPedidos(getPedidos().filter((p) => p.pedido !== pedido));
-      renderCatalogoPedidos("");
-      msg(t().removedMsg(pedido));
-      feedback("ok");
-    }
-
-    function normalizarInputPedido() {
-      const inp = document.getElementById("pedidoAdd");
-      inp.value = normalizarPedido(inp.value);
-    }
-
-    function resetConfirmacion() {
-      confirmState = "idle";
-      modoActual = null;
-      borradorEnvio = null;
-      const btn = document.getElementById("btnConfirmar");
-      btn.className = "btn-confirm";
-      btn.textContent = t().confirmBtn;
-      document.getElementById("modoBox").classList.remove("visible");
-      document.getElementById("btnAddPedido").classList.remove("active");
-      document.getElementById("btnRegPiezas").classList.remove("active");
-      document.getElementById("secAdd").classList.remove("visible");
-      document.getElementById("secReg").classList.remove("visible");
-      document.getElementById("btnEnviar").style.display = "none";
-      document.getElementById("loteAlert").classList.remove("visible");
-    }
-
-    function confirmarInspector() {
-      const tr = t();
-      const inspector = document.getElementById("inspector").value;
-      const pin = document.getElementById("pin").value.trim();
-      const btn = document.getElementById("btnConfirmar");
-      if (!inspector || PINS[inspector] !== pin) {
-        confirmState = "denied";
-        btn.className = "btn-confirm err";
-        btn.textContent = tr.deniedBtn;
-        document.getElementById("modoBox").classList.remove("visible");
-        document.getElementById("secAdd").classList.remove("visible");
-        document.getElementById("secReg").classList.remove("visible");
-        document.getElementById("btnEnviar").style.display = "none";
-        msg(tr.deniedBtn);
-        feedback("err");
-        return;
-      }
-      confirmState = "ok";
-      btn.className = "btn-confirm ok";
-      btn.textContent = tr.confirmedBtn;
-      document.getElementById("modoBox").classList.add("visible");
-      msg(tr.confirmedMsg(inspector));
-      feedback("ok");
-      syncRemoto(true);
-    }
-
-    function seleccionarModo(modo) {
-      modoActual = modo;
-      document.getElementById("btnAddPedido").classList.toggle("active", modo === "add");
-      document.getElementById("btnRegPiezas").classList.toggle("active", modo === "reg");
-      document.getElementById("secAdd").classList.toggle("visible", modo === "add");
-      document.getElementById("secReg").classList.toggle("visible", modo === "reg");
-      document.getElementById("btnEnviar").style.display = "block";
-      if (modo === "reg") {
-        renderCatalogoPedidos(document.getElementById("pedidoReg").value);
-        if (!getPedidos().length) msg(t().noPedidos);
-      }
-      validarLimiteLote();
-      feedback("ok");
-    }
-
-    function sumarChip(n) {
-      const inp = document.getElementById("cantidadReg");
-      inp.value = (Number(inp.value || 0) || 0) + n;
-      validarLimiteLote();
-    }
-
     function onEstatusRegChange() {
       const est = document.getElementById("estatusReg").value;
-      document.getElementById("motivoWrap").style.display = (est === "Rechazada" || est === "En retrabajo") ? "block" : "none";
+      const wrap = document.getElementById("motivoWrap");
+      const necesitaMotivo = est === "Rechazada" || est === "En retrabajo";
+      wrap.style.display = necesitaMotivo ? "block" : "none";
+      if (!necesitaMotivo) document.getElementById("motivoReg").value = "";
+      validarLimiteLote();
     }
-
-    function abrirComprobante() {
+    function sumarChip(delta) {
+      const el = document.getElementById("cantidadReg");
+      const actual = Number(el.value || 0);
+      el.value = (Number.isFinite(actual) ? actual : 0) + delta;
+      validarLimiteLote();
+      feedback("ok");
+    }
+    function red() {
       const tr = t();
-      if (confirmState !== "ok" || !modoActual) return;
-      if (!validarLimiteLote()) { feedback("err"); return; }
-
-      const inspector = document.getElementById("inspector").value;
-      let payload = null;
-      if (modoActual === "add") {
-        const cliente = document.getElementById("clienteAdd").value;
-        const pedido = normalizarPedido(document.getElementById("pedidoAdd").value);
-        const prioridad = document.getElementById("prioridadAdd").value;
-        const cantidad = Number(document.getElementById("cantidadAdd").value || 0) || 0;
-        if (!cliente || !pedido || !prioridad) { msg(tr.missingAdd); feedback("err"); return; }
-        payload = { Fecha: new Date().toISOString(), Encargado: inspector, Cantidad_Piezas: cantidad, Numero_Pedido: pedido, Cliente: cliente, Prioridad: prioridad, Estatus: "ALTA", Origen: "-", ID_Ronda: "ALTA", Motivo: "-" };
-      } else {
-        const pedido = document.getElementById("pedidoReg").value;
-        const origen = document.getElementById("origenReg").value || "Nuevo";
-        const cantidad = Number(document.getElementById("cantidadReg").value || 0) || 0;
-        const estatus = document.getElementById("estatusReg").value;
-        const motivo = document.getElementById("motivoReg").value;
-        if (!pedido || !estatus || cantidad <= 0) { msg(tr.missingReg); feedback("err"); return; }
-        if ((estatus === "Rechazada" || estatus === "En retrabajo") && !motivo) { msg(tr.missingMotivo); feedback("err"); return; }
-        const cat = getPedidos().find((p) => p.pedido === pedido) || { cliente: "Sin cliente", prioridad: "Moderado" };
-        payload = { Fecha: new Date().toISOString(), Encargado: inspector, Cantidad_Piezas: cantidad, Numero_Pedido: pedido, Cliente: cat.cliente, Prioridad: cat.prioridad, Estatus: estatus, Origen: origen, ID_Ronda: "ACTUALIZACIÓN", Motivo: (estatus === "Rechazada" || estatus === "En retrabajo") ? motivo : "-" };
-      }
-
-      borradorEnvio = payload;
-      const chip = document.getElementById("modalPrioChip");
-      const box = document.getElementById("modalResumen");
-      const pLow = String(payload.Prioridad || "").toLowerCase();
-      chip.textContent = payload.Prioridad;
-      chip.className = "prio-chip " + (pLow.includes("urg") || pLow.includes("dring") ? "urgente" : "moderado");
-      box.className = "resumen-box " + (pLow.includes("urg") || pLow.includes("dring") ? "urgente" : "moderado");
-      box.innerHTML = `<strong>Inspector:</strong> ${payload.Encargado}<br><strong>Pedido:</strong> ${payload.Numero_Pedido} (${payload.Cliente})<br><strong>Tipo:</strong> ${payload.ID_Ronda} | <strong>Estatus:</strong> ${payload.Estatus}<br><strong>Piezas:</strong> ${payload.Cantidad_Piezas}<br><strong>Motivo:</strong> ${payload.Motivo}`;
-      document.getElementById("modalDupWarn").classList.remove("visible");
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
-
-    function cerrarComprobante() {
-      document.getElementById("modalBackdrop").classList.remove("open");
-      borradorEnvio = null;
-      msg(t().cancelMsg);
-    }
-
-    async function enviarPayload(payload) {
-      const res = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-      const data = await res.json();
-      if (!data || !data.ok) throw new Error(data?.error || "Error");
-      return data;
-    }
-
-    async function confirmarEnvioModal() {
-      if (!borradorEnvio || enviando) return;
-      const payload = borradorEnvio;
-      document.getElementById("modalBackdrop").classList.remove("open");
-      borradorEnvio = null;
-      enviando = true;
-      const btn = document.getElementById("btnEnviar");
-      btn.disabled = true;
-      btn.textContent = t().sending;
-
-      const hist = historial();
-      const entryId = Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-      hist.unshift({ id: entryId, fecha: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), inspector: payload.Encargado, pedido: payload.Numero_Pedido, cliente: payload.Cliente, estatus: payload.Estatus, cantidad: payload.Cantidad_Piezas, estadoSync: "pendiente" });
-      guardarHistorial(hist.slice(0, 80));
-
-      try {
-        await enviarPayload(payload);
-        guardarHistorial(historial().map((x) => x.id === entryId ? { ...x, estadoSync: "ok" } : x));
-        msg(t().sentMsg(payload.Encargado, payload.Numero_Pedido, payload.Estatus));
-        feedback("ok");
-        await syncRemoto(true);
-      } catch {
-        const c = cola();
-        c.push({ id: entryId, payload });
-        guardarCola(c);
-        if (payload.ID_Ronda === "ALTA") {
-          const ped = getPedidos();
-          if (!ped.some((p) => p.pedido === payload.Numero_Pedido)) {
-            ped.push({ pedido: payload.Numero_Pedido, cliente: payload.Cliente, prioridad: payload.Prioridad, cantidad: payload.Cantidad_Piezas });
-            setPedidos(ped);
-          }
-          asegurarSaldoPedido(payload.Numero_Pedido, payload.Cantidad_Piezas);
-          renderCatalogoPedidos(payload.Numero_Pedido);
-        } else {
-          aplicarSaldoMovimiento(payload.Numero_Pedido, payload.Origen, payload.Estatus, payload.Cantidad_Piezas);
-        }
-        msg(t().queuedMsg(c.length));
-        feedback("err");
-      } finally {
-        enviando = false;
-        btn.disabled = false;
-        btn.textContent = t().enviar;
-        document.getElementById("cantidadAdd").value = "";
-        document.getElementById("cantidadReg").value = "";
-        document.getElementById("motivoReg").value = "";
-        validarLimiteLote();
-      }
-    }
-
-    async function flushCola() {
-      if (sincronizando || !navigator.onLine) return;
-      const c = cola();
-      if (!c.length) return;
-      sincronizando = true;
-      const restantes = [];
-      let enviados = 0;
-      for (const item of c) {
-        try {
-          await enviarPayload(item.payload);
-          enviados += 1;
-          guardarHistorial(historial().map((x) => x.id === item.id ? { ...x, estadoSync: "ok" } : x));
-        } catch { restantes.push(item); }
-      }
-      guardarCola(restantes);
-      sincronizando = false;
-      if (enviados > 0) { msg(t().syncedMsg(enviados)); await syncRemoto(true); }
-    }
-
-    function syncQueueBadge() {
-      const n = cola().length;
-      const b = document.getElementById("queueBadge");
-      b.textContent = t().queueLabel(n);
-      b.classList.toggle("visible", n > 0);
-    }
-
-    function renderHistorial() {
-      const tr = t();
-      const list = document.getElementById("histList");
-      const items = historial().slice(0, 5);
-      list.innerHTML = items.length ? items.map((it) => `<div class="hist-item"><div class="hist-main"><span class="hist-pedido">${it.pedido} · ${it.estatus} (${it.cantidad})</span><span class="hist-sub">${it.inspector} · ${it.cliente} · ${it.fecha}</span></div><span class="tag ${it.estadoSync === "ok" ? "ok" : "pend"}">${it.estadoSync === "ok" ? tr.syncedTag : tr.pendingTag}</span></div>`).join("") : `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>`;
-    }
-
-    function renderHistorialCompleto() {
-      const tr = t();
-      const items = historial();
-      document.getElementById("drawerCount").textContent = tr.totalRecords(items.length);
-      const list = document.getElementById("drawerHistList");
-      list.innerHTML = items.length ? items.map((it) => `<div class="hist-item"><div class="hist-main"><span class="hist-pedido">${it.pedido} · ${it.estatus} (${it.cantidad})</span><span class="hist-sub">${it.inspector} · ${it.cliente} · ${it.fecha}</span></div><span class="tag ${it.estadoSync === "ok" ? "ok" : "pend"}">${it.estadoSync === "ok" ? tr.syncedTag : tr.pendingTag}</span></div>`).join("") : `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>`;
-    }
-
-    function setNet() {
-      const online = navigator.onLine;
       const el = document.getElementById("net");
-      el.textContent = online ? t().online : t().offline;
-      el.style.color = online ? "#22c55e" : "#fbbf24";
-      if (online) { flushCola(); syncRemoto(true); }
+      el.textContent = navigator.onLine ? tr.online : tr.offline;
+      el.style.color = navigator.onLine ? "#22c55e" : "#fbbf24";
     }
-
+    function syncConfirmBtn() {
+      const tr = t();
+      const btn = document.getElementById("btnConfirmar");
+      btn.classList.remove("ok", "err");
+      if (confirmState === "ok") { btn.classList.add("ok"); btn.textContent = tr.confirmedBtn; }
+      else if (confirmState === "err") { btn.classList.add("err"); btn.textContent = tr.deniedBtn; }
+      else { btn.textContent = tr.confirmBtn; }
+    }
     function setLang(lang) {
       currentLang = I18N[lang] ? lang : "es";
-      localStorage.setItem(LANG_KEY, currentLang);
+      try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
+      document.documentElement.lang = currentLang;
+      document.getElementById("lang").value = currentLang;
       const tr = t();
       document.title = tr.pageTitle;
+      const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (appleTitle) appleTitle.setAttribute("content", tr.appTitle);
       document.getElementById("lblLang").textContent = tr.lang;
       document.getElementById("title").textContent = tr.title;
       document.getElementById("lblInspector").textContent = tr.inspector;
       document.getElementById("optSelectInspector").textContent = tr.select;
       document.getElementById("lblPin").textContent = tr.pin;
-      document.getElementById("btnConfirmar").textContent = confirmState === "ok" ? tr.confirmedBtn : (confirmState === "denied" ? tr.deniedBtn : tr.confirmBtn);
       document.getElementById("lblModo").textContent = tr.modo;
       document.getElementById("btnAddPedido").textContent = tr.btnAdd;
       document.getElementById("btnRegPiezas").textContent = tr.btnReg;
+      document.querySelectorAll(".optSelectCliente").forEach((e) => (e.textContent = tr.select));
+      document.querySelectorAll(".optTunkersDe").forEach((e) => (e.textContent = tr.tunkersDe));
+      document.querySelectorAll(".optSelectPrioridad").forEach((e) => (e.textContent = tr.select));
+      document.querySelectorAll(".optUrgente").forEach((e) => (e.textContent = tr.urgente));
+      document.querySelectorAll(".optModerado").forEach((e) => (e.textContent = tr.moderado));
+      document.querySelectorAll(".optOrigNuevo").forEach((e) => (e.textContent = tr.origNuevo));
+      document.querySelectorAll(".optSelectEstatus").forEach((e) => (e.textContent = tr.select));
+      document.querySelectorAll(".optProd").forEach((e) => (e.textContent = tr.prod));
+      document.querySelectorAll(".optLib").forEach((e) => (e.textContent = tr.lib));
+      document.querySelectorAll(".optCal").forEach((e) => (e.textContent = tr.cal));
+      document.querySelectorAll(".optRech").forEach((e) => (e.textContent = tr.rech));
+      document.querySelectorAll(".optRet").forEach((e) => (e.textContent = tr.ret));
       document.getElementById("lblClienteAdd").textContent = tr.cliente;
-      document.querySelectorAll(".optSelectCliente").forEach((o) => o.textContent = tr.select);
-      document.querySelectorAll(".optTunkersDe").forEach((o) => o.textContent = tr.tunkersDe);
       document.getElementById("lblPedidoAdd").textContent = tr.pedido;
       document.getElementById("lblPrioridadAdd").textContent = tr.prioridad;
-      document.querySelectorAll(".optSelectPrioridad").forEach((o) => o.textContent = tr.select);
-      document.querySelectorAll(".optUrgente").forEach((o) => o.textContent = tr.urgente);
-      document.querySelectorAll(".optModerado").forEach((o) => o.textContent = tr.moderado);
       document.getElementById("lblCantidadAdd").textContent = tr.cantidadAdd;
       document.getElementById("lblPedidoReg").textContent = tr.pedidoReg;
       document.getElementById("btnQuitarPedido").textContent = tr.removeBtn;
       document.getElementById("lblOrigenReg").textContent = tr.origen;
-      document.querySelectorAll(".optOrigNuevo").forEach((o) => o.textContent = tr.origNuevo);
       document.getElementById("lblCantidadReg").textContent = tr.cantidadReg;
       document.getElementById("lblEstatusReg").textContent = tr.estatus;
-      document.querySelectorAll(".optSelectEstatus").forEach((o) => o.textContent = tr.select);
-      document.querySelectorAll(".optProd").forEach((o) => o.textContent = tr.prod);
-      document.querySelectorAll(".optLib").forEach((o) => o.textContent = tr.lib);
-      document.querySelectorAll(".optCal").forEach((o) => o.textContent = tr.cal);
-      document.querySelectorAll(".optRech").forEach((o) => o.textContent = tr.rech);
-      document.querySelectorAll(".optRet").forEach((o) => o.textContent = tr.ret);
       document.getElementById("lblMotivoReg").textContent = tr.motivo;
       document.getElementById("optSelectMotivo").textContent = tr.select;
       document.getElementById("btnEnviar").textContent = enviando ? tr.sending : tr.enviar;
@@ -900,24 +687,204 @@
       document.getElementById("modalTitle").textContent = tr.modalTitle;
       document.getElementById("btnModalCancel").textContent = tr.cancel;
       document.getElementById("btnModalConfirm").textContent = tr.confirmSend;
-      syncQueueBadge();
-      renderCatalogoPedidos(document.getElementById("pedidoReg").value);
+      renderPedidosSelect();
       renderHistorial();
+      renderHistorialCompleto();
+      syncConfirmBtn();
+      syncQueueBadge();
+      validarLimiteLote();
+      red();
     }
-
-    window.addEventListener("online", setNet);
-    window.addEventListener("offline", setNet);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && navigator.onLine) syncRemoto(false); });
-
-    (function init() {
-      const savedLang = localStorage.getItem(LANG_KEY) || "es";
-      document.getElementById("lang").value = savedLang;
-      setLang(savedLang);
-      setNet();
-      renderCatalogoPedidos("");
+    function resetConfirmacion() {
+      confirmState = "idle"; modoActual = null;
+      document.getElementById("modoBox").classList.remove("visible");
+      document.getElementById("secAdd").classList.remove("visible");
+      document.getElementById("secReg").classList.remove("visible");
+      document.getElementById("loteAlert").classList.remove("visible");
+      document.getElementById("btnEnviar").style.display = "none";
+      syncConfirmBtn();
+    }
+    function confirmarInspector() {
+      const inspector = document.getElementById("inspector").value;
+      const pin = document.getElementById("pin").value.trim();
+      if (!inspector || PINS[inspector] !== pin) { confirmState = "err"; syncConfirmBtn(); feedback("err"); return; }
+      confirmState = "ok"; syncConfirmBtn(); feedback("ok");
+      document.getElementById("modoBox").classList.add("visible");
+      msg(t().confirmedMsg(inspector));
       syncRemoto(true);
-      setInterval(() => { if (document.visibilityState === "visible" && navigator.onLine) syncRemoto(false); }, SYNC_MS);
-    })();
+    }
+    function seleccionarModo(modo) {
+      modoActual = modo;
+      document.getElementById("btnAddPedido").classList.toggle("active", modo === "add");
+      document.getElementById("btnRegPiezas").classList.toggle("active", modo === "reg");
+      document.getElementById("secAdd").classList.toggle("visible", modo === "add");
+      document.getElementById("secReg").classList.toggle("visible", modo === "reg");
+      document.getElementById("btnEnviar").style.display = "block";
+      if (modo === "add") {
+        setTimeout(() => document.getElementById("pedidoAdd").focus(), 50);
+      } else {
+        renderPedidosSelect();
+        onEstatusRegChange();
+        setTimeout(() => document.getElementById("pedidoReg").focus(), 50);
+        if (!getPedidos().length) msg(t().noPedidos);
+      }
+      validarLimiteLote();
+    }
+    function abrirComprobante() {
+      if (enviando) return;
+      if (!validarLimiteLote()) { feedback("err"); return; }
+      const tr = t();
+      const inspector = document.getElementById("inspector").value;
+      const pin = document.getElementById("pin").value.trim();
+      if (!inspector || PINS[inspector] !== pin || confirmState !== "ok" || !modoActual) { confirmState = "err"; syncConfirmBtn(); feedback("err"); return; }
+      let cliente = "", pedido = "", prioridad = "", origen = "-", estatus = "", motivo = "-", cantidadNum = 0, existeDuplicado = false;
+      if (modoActual === "add") {
+        cliente = document.getElementById("clienteAdd").value;
+        pedido = normalizarPedido(document.getElementById("pedidoAdd").value);
+        document.getElementById("pedidoAdd").value = pedido;
+        prioridad = document.getElementById("prioridadAdd").value;
+        origen = "-"; estatus = "ALTA"; motivo = "-";
+        const cantRaw = document.getElementById("cantidadAdd").value.trim();
+        cantidadNum = cantRaw === "" ? 0 : Number(cantRaw);
+        if (!cliente || !pedido || !prioridad || !Number.isFinite(cantidadNum) || cantidadNum < 0) { feedback("err"); return msg(tr.missingAdd); }
+        existeDuplicado = getPedidos().some((p) => normalizarPedido(p.pedido) === pedido);
+      } else {
+        pedido = document.getElementById("pedidoReg").value;
+        origen = document.getElementById("origenReg").value || "Nuevo";
+        const cantRaw = document.getElementById("cantidadReg").value.trim();
+        estatus = document.getElementById("estatusReg").value;
+        cantidadNum = Number(cantRaw);
+        const catalogItem = getPedidos().find((p) => p.pedido === pedido);
+        if (!pedido || !catalogItem || !estatus || !Number.isFinite(cantidadNum) || cantidadNum <= 0) { feedback("err"); return msg(tr.missingReg); }
+        const necesitaMotivo = estatus === "Rechazada" || estatus === "En retrabajo";
+        motivo = necesitaMotivo ? document.getElementById("motivoReg").value : "-";
+        if (necesitaMotivo && !motivo) { feedback("err"); return msg(tr.missingMotivo); }
+        cliente = catalogItem.cliente; prioridad = catalogItem.prioridad;
+      }
+      const idLocal = "TX-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+      borradorEnvio = { idLocal, modo: modoActual, inspector, cliente, pedido, origen, cantidadNum, prioridad, estatus, motivo };
+      const prioNorm = prioridad.toLowerCase();
+      const chip = document.getElementById("modalPrioChip");
+      const box = document.getElementById("modalResumen");
+      chip.textContent = prioridad;
+      chip.className = "prio-chip " + (prioNorm.includes("urg") || prioNorm.includes("dring") ? "urgente" : "moderado");
+      box.className = "resumen-box " + (prioNorm.includes("urg") || prioNorm.includes("dring") ? "urgente" : "moderado");
+      const estatusResumen = modoActual === "add" ? tr.altaStatus : estatus;
+      const origenRow = modoActual === "reg" ? `<div><strong>${tr.origen}:</strong> ${origen === "Nuevo" ? tr.origNuevo : origen}</div>` : "";
+      const motivoRow = modoActual === "reg" && motivo && motivo !== "-" ? `<div><strong>${tr.motivo}:</strong> ${motivo}</div>` : "";
+      box.innerHTML =
+        `<div><strong>${tr.inspector}:</strong> ${inspector}</div>` +
+        `<div><strong>${tr.cliente}:</strong> ${cliente}</div>` +
+        `<div><strong>${tr.pedido}:</strong> ${pedido}</div>` +
+        origenRow +
+        `<div><strong>${modoActual === "add" ? tr.cantidadAdd : tr.cantidadReg}:</strong> ${cantidadNum}</div>` +
+        `<div><strong>${tr.estatus}:</strong> ${estatusResumen}</div>` +
+        motivoRow;
+      const warn = document.getElementById("modalDupWarn");
+      warn.textContent = tr.dupWarn(pedido);
+      warn.classList.toggle("visible", existeDuplicado);
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function cerrarComprobante() { document.getElementById("modalBackdrop").classList.remove("open"); borradorEnvio = null; msg(t().cancelMsg); }
+    async function postSheet(fila) {
+      if (!GAS_URL || GAS_URL.includes("TU_URL_DE_APPS_SCRIPT_AQUI")) throw new Error("NO_URL");
+      await fetch(GAS_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fila) });
+    }
+    async function confirmarEnvioModal() {
+      if (!borradorEnvio || enviando) return;
+      const d = borradorEnvio;
+      document.getElementById("modalBackdrop").classList.remove("open");
+      const tr = t();
+      const btn = document.getElementById("btnEnviar");
+      enviando = true; btn.disabled = true; btn.textContent = tr.sending;
+      const ahora = new Date();
+      const fila = {
+        idLocal: d.idLocal, Fecha: ahora.toISOString(), Encargado_Inspeccion: d.inspector,
+        Cantidad_Piezas: d.cantidadNum, Numero_Pedido: d.pedido, Cliente: d.cliente,
+        Prioridad: d.prioridad, Estatus: d.estatus, Origen: d.origen,
+        Motivo: d.modo === "reg" ? (d.motivo || "-") : "-", ID_Ronda: d.modo === "add" ? "ALTA" : "ACTUALIZACIÓN"
+      };
+      const arr = cola(); arr.push(fila); guardarCola(arr);
+      const hist = historial();
+      hist.unshift({
+        idLocal: d.idLocal, fechaCorta: ahora.toLocaleDateString([], { day: "2-digit", month: "2-digit" }),
+        hora: ahora.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), fechaIso: fila.Fecha,
+        inspector: d.inspector, cliente: d.cliente, pedido: d.pedido, origen: d.origen, motivo: fila.Motivo,
+        cantidad: d.cantidadNum, prioridad: d.prioridad, estatus: d.estatus, modo: d.modo, estado: "pendiente"
+      });
+      guardarHistorial(hist);
+      try {
+        await postSheet(fila);
+        guardarCola(cola().filter((x) => x.idLocal !== d.idLocal));
+        guardarHistorial(historial().map((h) => (h.idLocal === d.idLocal ? { ...h, estado: "enviado" } : h)));
+        if (d.modo === "add") {
+          guardarPedidoCatalogo({ pedido: d.pedido, cliente: d.cliente, prioridad: d.prioridad });
+          asegurarSaldoPedido(d.pedido, d.cantidadNum);
+          document.getElementById("pedidoAdd").value = "";
+          document.getElementById("cantidadAdd").value = "";
+          document.getElementById("prioridadAdd").value = "";
+        } else {
+          aplicarSaldoMovimiento(d.pedido, d.origen, d.estatus, d.cantidadNum);
+          document.getElementById("cantidadReg").value = "";
+          document.getElementById("estatusReg").value = "";
+          document.getElementById("origenReg").value = "Nuevo";
+          document.getElementById("motivoReg").value = "";
+          onEstatusRegChange();
+          onPedidoRegChange();
+        }
+        feedback("ok"); msg(tr.sentMsg(d.inspector, d.pedido, d.modo === "add" ? tr.altaStatus : d.estatus));
+        setTimeout(() => syncRemoto(true), 1200);
+      } catch {
+        feedback("err"); msg(tr.queuedMsg(cola().length));
+      } finally {
+        enviando = false; borradorEnvio = null; btn.disabled = false; btn.textContent = tr.enviar;
+        validarLimiteLote();
+      }
+    }
+    async function flushCola() {
+      if (sincronizando || !navigator.onLine) return;
+      const arr = cola(); if (!arr.length) return;
+      sincronizando = true; const restantes = []; let enviados = 0;
+      try {
+        for (const fila of arr) {
+          try {
+            await postSheet(fila); enviados += 1;
+            guardarHistorial(historial().map((item) => (item.idLocal === fila.idLocal ? { ...item, estado: "enviado" } : item)));
+          } catch { restantes.push(fila); }
+        }
+        guardarCola(restantes);
+        if (enviados > 0 && !restantes.length) { feedback("ok"); msg(t().syncedMsg(enviados)); syncRemoto(true); }
+      } finally { sincronizando = false; }
+    }
+    function itemHistHtml(it, incluirFecha) {
+      const tr = t(); const isOk = it.estado === "enviado";
+      const fechaTxt = incluirFecha && it.fechaCorta ? `${it.fechaCorta} ` : "";
+      const modoTxt = it.modo === "add" ? "ALTA" : "ACTUALIZACIÓN";
+      const estTxt = it.modo === "add" ? tr.altaStatus : it.estatus;
+      const origTxt = it.modo === "reg" && it.origen && it.origen !== "Nuevo" ? ` (${it.origen} → ${estTxt})` : ` · ${estTxt}`;
+      const motTxt = it.modo === "reg" && it.motivo && it.motivo !== "-" ? ` · ${it.motivo}` : "";
+      return `<div class="hist-item"><div class="hist-main"><span class="hist-pedido">${fechaTxt}${it.hora} · ${it.pedido} (${it.cantidad})</span><span class="hist-sub">${it.cliente}${origTxt}${motTxt} · ${modoTxt}</span></div><span class="tag ${isOk ? "ok" : "pend"}">${isOk ? tr.syncedTag : tr.pendingTag}</span></div>`;
+    }
+    function renderHistorial() {
+      const cont = document.getElementById("histList"); const items = historial().slice(0, 5); const tr = t();
+      cont.innerHTML = !items.length ? `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>` : items.map((it) => itemHistHtml(it, false)).join("");
+      renderHistorialCompleto();
+    }
+    function renderHistorialCompleto() {
+      const items = historial(); const tr = t();
+      document.getElementById("drawerCount").textContent = tr.totalRecords(items.length);
+      const cont = document.getElementById("drawerHistList");
+      cont.innerHTML = !items.length ? `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>` : items.map((it) => itemHistHtml(it, true)).join("");
+    }
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+    window.addEventListener("online", () => { red(); flushCola(); syncRemoto(true); });
+    window.addEventListener("offline", red);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && navigator.onLine) syncRemoto(false); });
+    let savedLang = "es"; try { savedLang = localStorage.getItem(LANG_KEY) || "es"; } catch {}
+    setLang(savedLang);
+    syncRemoto(true);
+    setTimeout(flushCola, 1500);
+    setInterval(() => { if (document.visibilityState === "visible" && navigator.onLine) syncRemoto(false); }, SYNC_MS);
   </script>
 </body>
 </html>
