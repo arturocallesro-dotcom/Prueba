@@ -302,10 +302,7 @@
 
   <script>
     const GAS_URL = "https://script.google.com/macros/s/AKfycbwU_HS8j8zEkKbf1eIqt6GiYyIJueOqnfAFlxlwLfb0r6p-7HWmwfy8E96eCvMVTV668w/exec";
-    const PINS = {
-      "Arturo Calles": "2612",
-      "Wendy García": "1234"
-    };
+    const PINS = { "Arturo Calles": "2612", "Wendy García": "1234" };
     const KEY = "tunkers_cola_v1";
     const PEDIDOS_KEY = "tunkers_pedidos_v1";
     const SALDOS_KEY = "tunkers_saldos_v1";
@@ -339,7 +336,6 @@
         sentMsg: (insp, ped, est) => "Enviado al Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Sin conexión o bloqueado: quedó en pendientes (" + n + ").",
         syncedMsg: (n) => "Cola sincronizada (" + n + ").",
-        dupWarn: (ped) => "Aviso: el pedido " + ped + " ya existe en el catálogo local. Se actualizará su referencia.",
         turno: "Últimos 5 movimientos", noHistory: "Sin registros todavía.",
         syncedTag: "Sincronizado", pendingTag: "Pendiente",
         modalTitle: "Comprobante de envío", cancel: "Cancelar", confirmSend: "Confirmar envío",
@@ -371,7 +367,6 @@
         sentMsg: (insp, ped, est) => "Sent to Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline or blocked: saved to queue (" + n + ").",
         syncedMsg: (n) => "Queue synced (" + n + ").",
-        dupWarn: (ped) => "Notice: order " + ped + " already exists in the local catalog. Its reference will be updated.",
         turno: "Last 5 movements", noHistory: "No records yet.",
         syncedTag: "Synced", pendingTag: "Pending",
         modalTitle: "Send receipt", cancel: "Cancel", confirmSend: "Confirm send",
@@ -403,7 +398,6 @@
         sentMsg: (insp, ped, est) => "An Sheet gesendet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline oder blockiert: in Warteschlange (" + n + ").",
         syncedMsg: (n) => "Warteschlange synchronisiert (" + n + ").",
-        dupWarn: (ped) => "Hinweis: Auftrag " + ped + " existiert bereits im lokalen Katalog. Referenz wird aktualisiert.",
         turno: "Letzte 5 Buchungen", noHistory: "Noch keine Einträge.",
         syncedTag: "Synchronisiert", pendingTag: "Ausstehend",
         modalTitle: "Sendebestätigung", cancel: "Abbrechen", confirmSend: "Senden bestätigen",
@@ -464,11 +458,7 @@
         saldos[pedido] = {
           meta: Number(meta || 0) || 0,
           "Nuevo": Number(meta || 0) || 0,
-          "En producción": 0,
-          "En calidad": 0,
-          "Liberada": 0,
-          "Rechazada": 0,
-          "En retrabajo": 0
+          "En producción": 0, "En calidad": 0, "Liberada": 0, "Rechazada": 0, "En retrabajo": 0
         };
       } else if (meta > 0 && saldos[pedido].meta === 0) {
         saldos[pedido].meta = meta;
@@ -481,8 +471,7 @@
       const saldos = getSaldos();
       const s = saldos[pedido];
       if (!s) return;
-      const origKey = origen === "Nuevo" ? "Nuevo" : origen;
-      if (s[origKey] !== undefined) s[origKey] = Math.max(0, (s[origKey] || 0) - cant);
+      if (s[origen] !== undefined) s[origen] = Math.max(0, (s[origen] || 0) - cant);
       if (s[estatus] !== undefined) s[estatus] = (s[estatus] || 0) + cant;
       setSaldos(saldos);
     }
@@ -507,14 +496,12 @@
     function aplicarDatosRemotos(data) {
       if (!data || !Array.isArray(data.pedidos)) return;
       const selPrevio = document.getElementById("pedidoReg").value;
-
       const catalogo = data.pedidos.map((p) => ({
         pedido: normalizarPedido(p.pedido),
         cliente: String(p.cliente || "Sin cliente").trim(),
-        prioridad: p.prioRank === 0 ? "Urgente" : (p.prioRank === 1 ? "Moderado" : "Moderado"),
+        prioridad: p.prioRank === 0 ? "Urgente" : "Moderado",
         cantidad: Number(p.total || 0) || 0
       })).filter((p) => p.pedido);
-
       setPedidos(catalogo);
 
       const saldos = {};
@@ -527,15 +514,10 @@
         const prod = Number(p.produccion || 0) || 0;
         const rech = Number(p.rechazada || 0) || 0;
         const ret = Number(p.retrabajo || 0) || 0;
-        const asignado = lib + cal + prod + rech + ret;
         saldos[ped] = {
           meta: total,
-          "Nuevo": Math.max(0, total - asignado),
-          "En producción": prod,
-          "En calidad": cal,
-          "Liberada": lib,
-          "Rechazada": rech,
-          "En retrabajo": ret
+          "Nuevo": Math.max(0, total - (lib + cal + prod + rech + ret)),
+          "En producción": prod, "En calidad": cal, "Liberada": lib, "Rechazada": rech, "En retrabajo": ret
         };
       });
       setSaldos(saldos);
@@ -549,24 +531,16 @@
       if (!navigator.onLine && !forzar) return;
       syncBusy = true;
       try {
-        const res = await fetch(`${GAS_URL}?action=sync&_=${Date.now()}`, {
-          method: "GET",
-          cache: "no-store"
-        });
+        const res = await fetch(`${GAS_URL}?action=sync&_=${Date.now()}`, { method: "GET", cache: "no-store" });
         const data = await res.json();
-        if (data && data.ok) {
-          aplicarDatosRemotos(data);
-        }
-      } catch {} finally {
-        syncBusy = false;
-      }
+        if (data && data.ok) aplicarDatosRemotos(data);
+      } catch {} finally { syncBusy = false; }
     }
 
     function validarLimiteLote() {
       const tr = t();
       const alertEl = document.getElementById("loteAlert");
       const btnEnviar = document.getElementById("btnEnviar");
-
       alertEl.classList.remove("visible");
       alertEl.textContent = "";
       btnEnviar.disabled = false;
@@ -588,23 +562,14 @@
         const origen = document.getElementById("origenReg").value || "Nuevo";
         const cant = Number(document.getElementById("cantidadReg").value || 0);
         if (!pedido) return true;
-
         const catalogItem = getPedidos().find((p) => p.pedido === pedido);
         const cliente = catalogItem ? catalogItem.cliente : "CLIENTE";
         const s = getSaldos()[pedido];
         if (!s) return true;
-
         const meta = Number(s.meta || 0) || 0;
         const disp = Number(s[origen] ?? 0) || 0;
         const liberado = Number(s["Liberada"] ?? 0) || 0;
-
-        if (meta > 0 && liberado >= meta) {
-          alertEl.textContent = tr.loteExcedido(cliente, pedido);
-          alertEl.classList.add("visible");
-          btnEnviar.disabled = true;
-          return false;
-        }
-        if (cant > 0 && cant > disp) {
+        if ((meta > 0 && liberado >= meta) || (cant > 0 && cant > disp)) {
           alertEl.textContent = tr.loteExcedido(cliente, pedido);
           alertEl.classList.add("visible");
           btnEnviar.disabled = true;
@@ -640,12 +605,7 @@
         opt.textContent = `${p.pedido} — ${p.cliente}`;
         sel.appendChild(opt);
       });
-
-      if (selectedValue && lista.some((p) => p.pedido === selectedValue)) {
-        sel.value = selectedValue;
-      } else {
-        sel.value = "";
-      }
+      sel.value = (selectedValue && lista.some((p) => p.pedido === selectedValue)) ? selectedValue : "";
       btnQuitar.disabled = !sel.value;
       onPedidoRegChange();
     }
@@ -655,27 +615,20 @@
       const btnQuitar = document.getElementById("btnQuitarPedido");
       const metaBox = document.getElementById("metaPedido");
       btnQuitar.disabled = !pedido;
-      if (!pedido) {
-        metaBox.textContent = "Cliente: - | Prioridad: -";
-        validarLimiteLote();
-        return;
-      }
+      if (!pedido) { metaBox.textContent = "Cliente: - | Prioridad: -"; validarLimiteLote(); return; }
       const item = getPedidos().find((p) => p.pedido === pedido);
       const s = getSaldos()[pedido];
-      const saldoTxt = s ? ` | Meta: ${s.meta} | Lib: ${s["Liberada"]} | Disp(Origen): ${s[document.getElementById("origenReg").value] ?? 0}` : "";
+      const saldoTxt = s ? ` | Meta: ${s.meta} | Lib: ${s["Liberada"]} | Disp: ${s[document.getElementById("origenReg").value] ?? 0}` : "";
       metaBox.textContent = item ? `Cliente: ${item.cliente} | Prioridad: ${item.prioridad}${saldoTxt}` : "Cliente: - | Prioridad: -";
       validarLimiteLote();
     }
 
     function quitarPedidoCatalogo() {
-      const tr = t();
-      const sel = document.getElementById("pedidoReg");
-      const pedido = sel.value;
+      const pedido = document.getElementById("pedidoReg").value;
       if (!pedido) return;
-      const restantes = getPedidos().filter((p) => p.pedido !== pedido);
-      setPedidos(restantes);
+      setPedidos(getPedidos().filter((p) => p.pedido !== pedido));
       renderCatalogoPedidos("");
-      msg(tr.removedMsg(pedido));
+      msg(t().removedMsg(pedido));
       feedback("ok");
     }
 
@@ -727,7 +680,6 @@
     }
 
     function seleccionarModo(modo) {
-      const tr = t();
       modoActual = modo;
       document.getElementById("btnAddPedido").classList.toggle("active", modo === "add");
       document.getElementById("btnRegPiezas").classList.toggle("active", modo === "reg");
@@ -736,7 +688,7 @@
       document.getElementById("btnEnviar").style.display = "block";
       if (modo === "reg") {
         renderCatalogoPedidos(document.getElementById("pedidoReg").value);
-        if (!getPedidos().length) msg(tr.noPedidos);
+        if (!getPedidos().length) msg(t().noPedidos);
       }
       validarLimiteLote();
       feedback("ok");
@@ -760,26 +712,13 @@
 
       const inspector = document.getElementById("inspector").value;
       let payload = null;
-      let dupWarn = "";
-
       if (modoActual === "add") {
         const cliente = document.getElementById("clienteAdd").value;
         const pedido = normalizarPedido(document.getElementById("pedidoAdd").value);
         const prioridad = document.getElementById("prioridadAdd").value;
         const cantidad = Number(document.getElementById("cantidadAdd").value || 0) || 0;
         if (!cliente || !pedido || !prioridad) { msg(tr.missingAdd); feedback("err"); return; }
-        payload = {
-          Fecha: new Date().toISOString(),
-          Encargado: inspector,
-          Cantidad_Piezas: cantidad,
-          Numero_Pedido: pedido,
-          Cliente: cliente,
-          Prioridad: prioridad,
-          Estatus: "ALTA",
-          Origen: "-",
-          ID_Ronda: "ALTA",
-          Motivo: "-"
-        };
+        payload = { Fecha: new Date().toISOString(), Encargado: inspector, Cantidad_Piezas: cantidad, Numero_Pedido: pedido, Cliente: cliente, Prioridad: prioridad, Estatus: "ALTA", Origen: "-", ID_Ronda: "ALTA", Motivo: "-" };
       } else {
         const pedido = document.getElementById("pedidoReg").value;
         const origen = document.getElementById("origenReg").value || "Nuevo";
@@ -789,18 +728,7 @@
         if (!pedido || !estatus || cantidad <= 0) { msg(tr.missingReg); feedback("err"); return; }
         if ((estatus === "Rechazada" || estatus === "En retrabajo") && !motivo) { msg(tr.missingMotivo); feedback("err"); return; }
         const cat = getPedidos().find((p) => p.pedido === pedido) || { cliente: "Sin cliente", prioridad: "Moderado" };
-        payload = {
-          Fecha: new Date().toISOString(),
-          Encargado: inspector,
-          Cantidad_Piezas: cantidad,
-          Numero_Pedido: pedido,
-          Cliente: cat.cliente,
-          Prioridad: cat.prioridad,
-          Estatus: estatus,
-          Origen: origen,
-          ID_Ronda: "ACTUALIZACIÓN",
-          Motivo: (estatus === "Rechazada" || estatus === "En retrabajo") ? motivo : "-"
-        };
+        payload = { Fecha: new Date().toISOString(), Encargado: inspector, Cantidad_Piezas: cantidad, Numero_Pedido: pedido, Cliente: cat.cliente, Prioridad: cat.prioridad, Estatus: estatus, Origen: origen, ID_Ronda: "ACTUALIZACIÓN", Motivo: (estatus === "Rechazada" || estatus === "En retrabajo") ? motivo : "-" };
       }
 
       borradorEnvio = payload;
@@ -810,16 +738,8 @@
       chip.textContent = payload.Prioridad;
       chip.className = "prio-chip " + (pLow.includes("urg") || pLow.includes("dring") ? "urgente" : "moderado");
       box.className = "resumen-box " + (pLow.includes("urg") || pLow.includes("dring") ? "urgente" : "moderado");
-      box.innerHTML =
-        `<strong>Inspector:</strong> ${payload.Encargado}<br>` +
-        `<strong>Pedido:</strong> ${payload.Numero_Pedido} (${payload.Cliente})<br>` +
-        `<strong>Tipo:</strong> ${payload.ID_Ronda} | <strong>Estatus:</strong> ${payload.Estatus}<br>` +
-        `<strong>Piezas:</strong> ${payload.Cantidad_Piezas}<br>` +
-        `<strong>Motivo:</strong> ${payload.Motivo}`;
-
-      const warn = document.getElementById("modalDupWarn");
-      warn.textContent = dupWarn;
-      warn.classList.toggle("visible", Boolean(dupWarn));
+      box.innerHTML = `<strong>Inspector:</strong> ${payload.Encargado}<br><strong>Pedido:</strong> ${payload.Numero_Pedido} (${payload.Cliente})<br><strong>Tipo:</strong> ${payload.ID_Ronda} | <strong>Estatus:</strong> ${payload.Estatus}<br><strong>Piezas:</strong> ${payload.Cantidad_Piezas}<br><strong>Motivo:</strong> ${payload.Motivo}`;
+      document.getElementById("modalDupWarn").classList.remove("visible");
       document.getElementById("modalBackdrop").classList.add("open");
     }
 
@@ -830,11 +750,7 @@
     }
 
     async function enviarPayload(payload) {
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
+      const res = await fetch(GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
       const data = await res.json();
       if (!data || !data.ok) throw new Error(data?.error || "Error");
       return data;
@@ -852,22 +768,12 @@
 
       const hist = historial();
       const entryId = Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-      hist.unshift({
-        id: entryId,
-        fecha: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        inspector: payload.Encargado,
-        pedido: payload.Numero_Pedido,
-        cliente: payload.Cliente,
-        estatus: payload.Estatus,
-        cantidad: payload.Cantidad_Piezas,
-        estadoSync: "pendiente"
-      });
+      hist.unshift({ id: entryId, fecha: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), inspector: payload.Encargado, pedido: payload.Numero_Pedido, cliente: payload.Cliente, estatus: payload.Estatus, cantidad: payload.Cantidad_Piezas, estadoSync: "pendiente" });
       guardarHistorial(hist.slice(0, 80));
 
       try {
         await enviarPayload(payload);
-        const h2 = historial().map((x) => x.id === entryId ? { ...x, estadoSync: "ok" } : x);
-        guardarHistorial(h2);
+        guardarHistorial(historial().map((x) => x.id === entryId ? { ...x, estadoSync: "ok" } : x));
         msg(t().sentMsg(payload.Encargado, payload.Numero_Pedido, payload.Estatus));
         feedback("ok");
         await syncRemoto(true);
@@ -910,18 +816,12 @@
         try {
           await enviarPayload(item.payload);
           enviados += 1;
-          const h2 = historial().map((x) => x.id === item.id ? { ...x, estadoSync: "ok" } : x);
-          guardarHistorial(h2);
-        } catch {
-          restantes.push(item);
-        }
+          guardarHistorial(historial().map((x) => x.id === item.id ? { ...x, estadoSync: "ok" } : x));
+        } catch { restantes.push(item); }
       }
       guardarCola(restantes);
       sincronizando = false;
-      if (enviados > 0) {
-        msg(t().syncedMsg(enviados));
-        await syncRemoto(true);
-      }
+      if (enviados > 0) { msg(t().syncedMsg(enviados)); await syncRemoto(true); }
     }
 
     function syncQueueBadge() {
@@ -935,19 +835,7 @@
       const tr = t();
       const list = document.getElementById("histList");
       const items = historial().slice(0, 5);
-      if (!items.length) {
-        list.innerHTML = `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>`;
-        return;
-      }
-      list.innerHTML = items.map((it) => `
-        <div class="hist-item">
-          <div class="hist-main">
-            <span class="hist-pedido">${it.pedido} · ${it.estatus} (${it.cantidad})</span>
-            <span class="hist-sub">${it.inspector} · ${it.cliente} · ${it.fecha}</span>
-          </div>
-          <span class="tag ${it.estadoSync === "ok" ? "ok" : "pend"}">${it.estadoSync === "ok" ? tr.syncedTag : tr.pendingTag}</span>
-        </div>
-      `).join("");
+      list.innerHTML = items.length ? items.map((it) => `<div class="hist-item"><div class="hist-main"><span class="hist-pedido">${it.pedido} · ${it.estatus} (${it.cantidad})</span><span class="hist-sub">${it.inspector} · ${it.cliente} · ${it.fecha}</span></div><span class="tag ${it.estadoSync === "ok" ? "ok" : "pend"}">${it.estadoSync === "ok" ? tr.syncedTag : tr.pendingTag}</span></div>`).join("") : `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>`;
     }
 
     function renderHistorialCompleto() {
@@ -955,19 +843,7 @@
       const items = historial();
       document.getElementById("drawerCount").textContent = tr.totalRecords(items.length);
       const list = document.getElementById("drawerHistList");
-      if (!items.length) {
-        list.innerHTML = `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>`;
-        return;
-      }
-      list.innerHTML = items.map((it) => `
-        <div class="hist-item">
-          <div class="hist-main">
-            <span class="hist-pedido">${it.pedido} · ${it.estatus} (${it.cantidad})</span>
-            <span class="hist-sub">${it.inspector} · ${it.cliente} · ${it.fecha}</span>
-          </div>
-          <span class="tag ${it.estadoSync === "ok" ? "ok" : "pend"}">${it.estadoSync === "ok" ? tr.syncedTag : tr.pendingTag}</span>
-        </div>
-      `).join("");
+      list.innerHTML = items.length ? items.map((it) => `<div class="hist-item"><div class="hist-main"><span class="hist-pedido">${it.pedido} · ${it.estatus} (${it.cantidad})</span><span class="hist-sub">${it.inspector} · ${it.cliente} · ${it.fecha}</span></div><span class="tag ${it.estadoSync === "ok" ? "ok" : "pend"}">${it.estadoSync === "ok" ? tr.syncedTag : tr.pendingTag}</span></div>`).join("") : `<div class="hist-item"><span class="hist-sub">${tr.noHistory}</span></div>`;
     }
 
     function setNet() {
@@ -983,4 +859,65 @@
       localStorage.setItem(LANG_KEY, currentLang);
       const tr = t();
       document.title = tr.pageTitle;
-      document.getElementById("lblLang").textContent = tr.lang
+      document.getElementById("lblLang").textContent = tr.lang;
+      document.getElementById("title").textContent = tr.title;
+      document.getElementById("lblInspector").textContent = tr.inspector;
+      document.getElementById("optSelectInspector").textContent = tr.select;
+      document.getElementById("lblPin").textContent = tr.pin;
+      document.getElementById("btnConfirmar").textContent = confirmState === "ok" ? tr.confirmedBtn : (confirmState === "denied" ? tr.deniedBtn : tr.confirmBtn);
+      document.getElementById("lblModo").textContent = tr.modo;
+      document.getElementById("btnAddPedido").textContent = tr.btnAdd;
+      document.getElementById("btnRegPiezas").textContent = tr.btnReg;
+      document.getElementById("lblClienteAdd").textContent = tr.cliente;
+      document.querySelectorAll(".optSelectCliente").forEach((o) => o.textContent = tr.select);
+      document.querySelectorAll(".optTunkersDe").forEach((o) => o.textContent = tr.tunkersDe);
+      document.getElementById("lblPedidoAdd").textContent = tr.pedido;
+      document.getElementById("lblPrioridadAdd").textContent = tr.prioridad;
+      document.querySelectorAll(".optSelectPrioridad").forEach((o) => o.textContent = tr.select);
+      document.querySelectorAll(".optUrgente").forEach((o) => o.textContent = tr.urgente);
+      document.querySelectorAll(".optModerado").forEach((o) => o.textContent = tr.moderado);
+      document.getElementById("lblCantidadAdd").textContent = tr.cantidadAdd;
+      document.getElementById("lblPedidoReg").textContent = tr.pedidoReg;
+      document.getElementById("btnQuitarPedido").textContent = tr.removeBtn;
+      document.getElementById("lblOrigenReg").textContent = tr.origen;
+      document.querySelectorAll(".optOrigNuevo").forEach((o) => o.textContent = tr.origNuevo);
+      document.getElementById("lblCantidadReg").textContent = tr.cantidadReg;
+      document.getElementById("lblEstatusReg").textContent = tr.estatus;
+      document.querySelectorAll(".optSelectEstatus").forEach((o) => o.textContent = tr.select);
+      document.querySelectorAll(".optProd").forEach((o) => o.textContent = tr.prod);
+      document.querySelectorAll(".optLib").forEach((o) => o.textContent = tr.lib);
+      document.querySelectorAll(".optCal").forEach((o) => o.textContent = tr.cal);
+      document.querySelectorAll(".optRech").forEach((o) => o.textContent = tr.rech);
+      document.querySelectorAll(".optRet").forEach((o) => o.textContent = tr.ret);
+      document.getElementById("lblMotivoReg").textContent = tr.motivo;
+      document.getElementById("optSelectMotivo").textContent = tr.select;
+      document.getElementById("btnEnviar").textContent = enviando ? tr.sending : tr.enviar;
+      document.getElementById("lblTurno").textContent = tr.turno;
+      document.getElementById("drawerTitle").textContent = tr.menuTitle;
+      document.getElementById("btnCloseDrawer").textContent = tr.closeMenu;
+      document.getElementById("btnMenuHistorial").textContent = tr.fullHistory;
+      document.getElementById("btnMenuSync").textContent = tr.syncPending;
+      document.getElementById("modalTitle").textContent = tr.modalTitle;
+      document.getElementById("btnModalCancel").textContent = tr.cancel;
+      document.getElementById("btnModalConfirm").textContent = tr.confirmSend;
+      syncQueueBadge();
+      renderCatalogoPedidos(document.getElementById("pedidoReg").value);
+      renderHistorial();
+    }
+
+    window.addEventListener("online", setNet);
+    window.addEventListener("offline", setNet);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && navigator.onLine) syncRemoto(false); });
+
+    (function init() {
+      const savedLang = localStorage.getItem(LANG_KEY) || "es";
+      document.getElementById("lang").value = savedLang;
+      setLang(savedLang);
+      setNet();
+      renderCatalogoPedidos("");
+      syncRemoto(true);
+      setInterval(() => { if (document.visibilityState === "visible" && navigator.onLine) syncRemoto(false); }, SYNC_MS);
+    })();
+  </script>
+</body>
+</html>
