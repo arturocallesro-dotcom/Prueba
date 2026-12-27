@@ -180,10 +180,10 @@
       </div>
     </div>
 
-    <!-- FLUJO A: AÑADIR PEDIDO (SIN ESTATUS; CANTIDAD REQUERIDA) -->
+    <!-- FLUJO A: AÑADIR PEDIDO -->
     <div id="secAdd" class="seccion">
       <label id="lblClienteAdd" for="clienteAdd">Cliente</label>
-      <select id="clienteAdd">
+      <select id="clienteAdd" onchange="validarLimiteLote()">
         <option value="" class="optSelectCliente">Selecciona...</option>
         <option value="COMAU">COMAU</option>
         <option value="Prodismo">Prodismo</option>
@@ -204,7 +204,7 @@
       <input id="cantidadAdd" type="number" inputmode="numeric" min="0" placeholder="0">
     </div>
 
-    <!-- FLUJO B: REGISTRAR PIEZAS SOBRE PEDIDO EXISTENTE -->
+    <!-- FLUJO B: REGISTRAR PIEZAS -->
     <div id="secReg" class="seccion">
       <label id="lblPedidoReg" for="pedidoReg">Pedido registrado</label>
       <div class="pedido-row">
@@ -332,9 +332,8 @@
         missingAdd: "Completa cliente, número de pedido y prioridad.",
         missingReg: "Selecciona un pedido, un estatus destino y una cantidad mayor a 0.",
         missingMotivo: "Selecciona el motivo de rechazo o retrabajo.",
-        loteCompleto: (ped, disp) => "LOTE COMPLETO — " + ped + " (disponible en origen: " + disp + ").",
-        loteExcedido: (ped, cant, disp) => "LOTE COMPLETO — " + ped + ": intentas mover " + cant + ", pero solo hay " + disp + " disponibles.",
-        pedidoYaExiste: (ped) => "LOTE COMPLETO / YA EXISTE — El pedido " + ped + " ya está dado de alta.",
+        loteExcedido: (cli, ped) => "LOTE COMPLETO - " + (cli || "CLIENTE") + " - " + ped + " : Cantidad a registrar es mayor al lote",
+        pedidoYaExiste: (cli, ped) => "LOTE COMPLETO - " + (cli || "CLIENTE") + " - " + ped + " : Cantidad a registrar es mayor al lote",
         cancelMsg: "Envío cancelado.",
         sentMsg: (insp, ped, est) => "Enviado al Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Sin conexión o bloqueado: quedó en pendientes (" + n + ").",
@@ -365,9 +364,8 @@
         missingAdd: "Complete customer, order number, and priority.",
         missingReg: "Select an order, target status, and a quantity greater than 0.",
         missingMotivo: "Select the rejection or rework reason.",
-        loteCompleto: (ped, disp) => "LOT COMPLETE — " + ped + " (available in source: " + disp + ").",
-        loteExcedido: (ped, cant, disp) => "LOT COMPLETE — " + ped + ": trying to move " + cant + ", only " + disp + " available.",
-        pedidoYaExiste: (ped) => "LOT COMPLETE / EXISTS — Order " + ped + " is already registered.",
+        loteExcedido: (cli, ped) => "LOT COMPLETE - " + (cli || "CUSTOMER") + " - " + ped + " : Quantity to register exceeds lot",
+        pedidoYaExiste: (cli, ped) => "LOT COMPLETE - " + (cli || "CUSTOMER") + " - " + ped + " : Quantity to register exceeds lot",
         cancelMsg: "Submission cancelled.",
         sentMsg: (insp, ped, est) => "Sent to Sheet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline or blocked: saved to queue (" + n + ").",
@@ -398,9 +396,8 @@
         missingAdd: "Bitte Kunde, Auftragsnummer und Priorität ausfüllen.",
         missingReg: "Bitte Auftrag, Zielstatus und eine Stückzahl größer als 0 wählen.",
         missingMotivo: "Bitte den Grund für Ablehnung oder Nacharbeit wählen.",
-        loteCompleto: (ped, disp) => "CHARGE VOLLSTÄNDIG — " + ped + " (verfügbar in Quelle: " + disp + ").",
-        loteExcedido: (ped, cant, disp) => "CHARGE VOLLSTÄNDIG — " + ped + ": Sie wollen " + cant + " buchen, verfügbar: " + disp + ".",
-        pedidoYaExiste: (ped) => "CHARGE VOLLSTÄNDIG / VORHANDEN — Auftrag " + ped + " ist bereits angelegt.",
+        loteExcedido: (cli, ped) => "CHARGE VOLLSTÄNDIG - " + (cli || "KUNDE") + " - " + ped + " : Menge überschreitet Los",
+        pedidoYaExiste: (cli, ped) => "CHARGE VOLLSTÄNDIG - " + (cli || "KUNDE") + " - " + ped + " : Menge überschreitet Los",
         cancelMsg: "Senden abgebrochen.",
         sentMsg: (insp, ped, est) => "An Sheet gesendet: " + insp + " (" + ped + " - " + est + ").",
         queuedMsg: (n) => "Offline oder blockiert: in Warteschlange (" + n + ").",
@@ -498,8 +495,9 @@
 
       if (modoActual === "add") {
         const pedido = normalizarPedido(document.getElementById("pedidoAdd").value);
+        const cliente = document.getElementById("clienteAdd").value || "CLIENTE";
         if (pedido && getPedidos().some((p) => normalizarPedido(p.pedido) === pedido)) {
-          alertEl.textContent = tr.pedidoYaExiste(pedido);
+          alertEl.textContent = tr.pedidoYaExiste(cliente, pedido);
           alertEl.classList.add("visible");
           btnEnviar.disabled = true;
           return false;
@@ -513,6 +511,8 @@
         const cant = Number(document.getElementById("cantidadReg").value || 0);
         if (!pedido) return true;
 
+        const catalogItem = getPedidos().find((p) => p.pedido === pedido);
+        const cliente = catalogItem ? catalogItem.cliente : "CLIENTE";
         const saldos = getSaldos();
         const s = saldos[pedido];
         if (!s) return true;
@@ -522,14 +522,14 @@
         const liberado = Number(s["Liberada"] ?? 0) || 0;
 
         if (meta > 0 && liberado >= meta) {
-          alertEl.textContent = tr.loteCompleto(pedido, 0);
+          alertEl.textContent = tr.loteExcedido(cliente, pedido);
           alertEl.classList.add("visible");
           btnEnviar.disabled = true;
           return false;
         }
 
         if (cant > 0 && cant > disp) {
-          alertEl.textContent = tr.loteExcedido(pedido, cant, disp);
+          alertEl.textContent = tr.loteExcedido(cliente, pedido);
           alertEl.classList.add("visible");
           btnEnviar.disabled = true;
           return false;
